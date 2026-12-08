@@ -46,6 +46,7 @@ const OLD_VERSIONS: OldVersion[] = [
         curseGameVersionTypeId: 4,
         logo: fabricLogo,
         versions: [
+            '26.3',
             '1.21.11',
             '1.21.1',
             '1.20.1',
@@ -61,6 +62,7 @@ const OLD_VERSIONS: OldVersion[] = [
         curseGameVersionTypeId: 1,
         logo: forgeLogo,
         versions: [
+            '26.3',
             '1.21.11',
             '1.21.1',
             '1.20.1',
@@ -77,7 +79,7 @@ const OLD_VERSIONS: OldVersion[] = [
         modloader: 'NeoForge',
         curseGameVersionTypeId: 6,
         logo: neoForgeLogo,
-        versions: ['1.21.11', '1.21.1', '1.20.6', '1.20.4'],
+        versions: ['26.3', '1.21.11', '1.21.1', '1.20.6', '1.20.4'],
     },
 ];
 
@@ -235,22 +237,22 @@ const DownloadButtons = ({ artifacts }: { artifacts: ArtifactsMap }) => {
             />
             <DownloadInfo
                 name="Fabric"
-                comment="MC 26.3"
+                comment="MC 26.4"
                 url={getUrl('fabric')}
                 logo={fabricLogo}
             />
             <DownloadInfo
                 name="NeoForge"
-                comment="MC 26.3"
+                comment="MC 26.4"
                 url={getUrl('neoforge')}
                 logo={neoForgeLogo}
             />
-            <DownloadInfo
+            {/* <DownloadInfo
                 name="Forge"
                 comment="MC 26.3"
                 url={getUrl('forge')}
                 logo={forgeLogo}
-            />
+            /> */}
             <DownloadInfo
                 name="Sponge"
                 comment="API 12"
