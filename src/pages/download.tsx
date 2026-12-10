@@ -247,12 +247,12 @@ const DownloadButtons = ({ artifacts }: { artifacts: ArtifactsMap }) => {
                 url={getUrl('neoforge')}
                 logo={neoForgeLogo}
             />
-            {/* <DownloadInfo
+            <DownloadInfo
                 name="Forge"
-                comment="MC 26.3"
+                comment="MC 26.4"
                 url={getUrl('forge')}
                 logo={forgeLogo}
-            /> */}
+            />
             <DownloadInfo
                 name="Sponge"
                 comment="API 12"
