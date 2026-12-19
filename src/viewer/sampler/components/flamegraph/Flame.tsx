@@ -1,6 +1,6 @@
 // @ts-ignore
 import { FlameGraph } from '@lucko/react-flame-graph';
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import useContainerWidth from '../../../common/hooks/useContainerWidth';
 import { formatBytesShort, formatTime } from '../../../common/util/format';
 import {
@@ -31,21 +31,36 @@ export default function Flame({
     const isAlloc =
         metadata.samplerMode === SamplerMetadata_SamplerMode.ALLOCATION;
 
-    const data = useMemo(
-        () => toFlameNode(flameData, mappings, getTimeFunction, isAlloc),
-        [flameData, mappings, getTimeFunction, isAlloc]
-    );
+    const [data, index] = useMemo(() => {
+        const data = toFlameNode(
+            flameData,
+            mappings,
+            getTimeFunction,
+            isAlloc,
+            'root:' + frameKey(flameData)
+        );
+        return [data, indexNodes(data)];
+    }, [flameData, mappings, getTimeFunction, isAlloc]);
 
-    // the frame the user has zoomed into (by clicking it), if any; it's
-    // remembered with the tree it belongs to, so new data starts unzoomed
-    const [zoom, setZoom] = useState<{ data: FlameNode; node: FocusedNode }>();
-    const focus = zoom?.data === data ? zoom.node : undefined;
+    // The frame the user has zoomed into (by id). Like the call tree's
+    // expanded state, this is kept when new (live) data comes in: the graph
+    // is never remounted, and is re-focused on the same frame in the new
+    // data, or the nearest ancestor that still exists.
+    const [focusId, setFocusId] = useState<string>();
+    const focus = focusId !== undefined ? findFocus(index, focusId) : undefined;
 
-    // only count rows the library actually draws: frames narrower than 1px
-    // are skipped, and when zoomed only the focused subtree is shown
+    const graphRef = useRef<FlameGraphHandle>(null);
+    const focusRef = useRef(focus);
+    focusRef.current = focus;
+    useLayoutEffect(() => {
+        graphRef.current?.focusNode(focusRef.current?.node.id ?? data.id);
+    }, [data]);
+
+    // only count rows the library actually draws (it skips frames narrower
+    // than 1px, and only shows the focused subtree when zoomed)
     const rows = useMemo(() => {
-        if (width == null) return 0;
-        const root = focus?.source ?? data;
+        if (!width) return 0;
+        const root = focus?.node ?? data;
         return (
             (focus?.depth ?? 0) +
             visibleDepth(root, root.value, data.value, width)
@@ -56,23 +71,20 @@ export default function Flame({
 
     return (
         <div
-            // below the cap everything drawn fits, so the library's scroll
-            // container (which still counts the empty rows) shouldn't scroll
+            // the library's list counts every row, even undrawn ones, so only
+            // allow it to scroll when the height is capped
             className={'flame' + (fullHeight > MAX_HEIGHT ? ' capped' : '')}
             style={{ height: `${graphHeight + PADDING * 2}px` }}
             ref={containerRef}
         >
             {width != null && (
                 <FlameGraph
-                    // remount on new data so the library's zoom state resets
-                    key={keyOf(data)}
+                    ref={graphRef}
                     data={data}
                     height={graphHeight}
                     width={width}
-                    onChange={(node: FocusedNode) =>
-                        setZoom(
-                            node.source === data ? undefined : { data, node }
-                        )
+                    onChange={(_: unknown, uid: string) =>
+                        setFocusId(uid === data.id ? undefined : uid)
                     }
                 />
             )}
@@ -85,17 +97,46 @@ const ROW_HEIGHT = 20;
 const PADDING = 20;
 const MAX_HEIGHT = 5000;
 
-/** The library's chart node passed to onChange. */
-interface FocusedNode {
-    depth: number;
-    source: FlameNode;
+interface FlameGraphHandle {
+    focusNode(uid: string): void;
+}
+
+interface FlameNode {
+    id: string; // stable path id, used by the library as the node's uid
+    name: string;
+    tooltip?: string;
+    value: number;
+    children: FlameNode[];
+}
+
+type FlameIndex = Map<string, { node: FlameNode; depth: number }>;
+
+function indexNodes(root: FlameNode): FlameIndex {
+    const index: FlameIndex = new Map();
+    const visit = (node: FlameNode, depth: number) => {
+        index.set(node.id, { node, depth });
+        node.children.forEach(child => visit(child, depth + 1));
+    };
+    visit(root, 0);
+    return index;
+}
+
+const ID_SEPARATOR = '\n';
+
+/** Finds the focused frame, or its nearest ancestor if it no longer exists. */
+function findFocus(index: FlameIndex, id: string) {
+    while (true) {
+        const found = index.get(id);
+        if (found) return found.depth === 0 ? undefined : found;
+        const end = id.lastIndexOf(ID_SEPARATOR);
+        if (end <= 0) return undefined;
+        id = id.substring(0, end);
+    }
 }
 
 /**
  * Number of rows drawn for `node` and its descendants when `focusValue` spans
- * `width` pixels: the library skips frames narrower than 1px. The width is
- * computed exactly as the library does (fractions of the root value), so
- * rounding can't make the two disagree.
+ * `width` pixels (the library skips frames narrower than 1px).
  */
 function visibleDepth(
     node: FlameNode,
@@ -116,30 +157,12 @@ function visibleDepth(
     return 1 + deepest;
 }
 
-// a stable key per data tree, used to remount the graph when the data changes
-const dataKeys = new WeakMap<FlameNode, number>();
-let nextDataKey = 0;
-function keyOf(data: FlameNode) {
-    let key = dataKeys.get(data);
-    if (key === undefined) {
-        key = nextDataKey++;
-        dataKeys.set(data, key);
-    }
-    return key;
-}
-
-interface FlameNode {
-    name: string;
-    tooltip?: string;
-    value: number;
-    children: FlameNode[];
-}
-
 function toFlameNode(
     node: VirtualNode,
     mappings: MappingsResolver,
     getTimeFunction: TimeSelector['getTime'],
-    isAlloc: boolean
+    isAlloc: boolean,
+    id: string
 ): FlameNode {
     let name;
     let tooltip;
@@ -183,17 +206,32 @@ function toFlameNode(
         .getChildren()
         .sort((a, b) => getTimeFunction(b) - getTimeFunction(a));
 
+    const usedIds = new Set<string>();
     for (const child of sortedChildren) {
-        const childData = toFlameNode(
-            child,
-            mappings,
-            getTimeFunction,
-            isAlloc
+        let childId = id + ID_SEPARATOR + frameKey(child);
+        // identical siblings are rare, but ids must be unique
+        for (let i = 2; usedIds.has(childId); i++) {
+            childId = id + ID_SEPARATOR + frameKey(child) + '#' + i;
+        }
+        usedIds.add(childId);
+
+        children.push(
+            toFlameNode(child, mappings, getTimeFunction, isAlloc, childId)
         );
-        children.push(childData);
     }
 
-    return { name, tooltip, value, children };
+    return { id, name, tooltip, value, children };
+}
+
+/** Identifies a frame among its siblings, independent of the mappings. */
+function frameKey(node: VirtualNode): string {
+    const details = node.getDetails();
+    if (details.type === 'thread') {
+        return details.name;
+    }
+    const { className, methodName, methodDesc, lineNumber, parentLineNumber } =
+        details;
+    return `${className}.${methodName}${methodDesc ?? ''}:${lineNumber}:${parentLineNumber}`;
 }
 
 function simplifyPackageName(

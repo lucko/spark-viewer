@@ -1,6 +1,7 @@
 import { get as lsGet, remove as lsRemove, set as lsSet } from 'local-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SamplerMetadata } from '../../proto/spark_pb';
+import detectMappings from '../mappings/detect';
 import { fetchMappingsMetadata, MappingsMetadata } from '../mappings/fetch';
 import NoOpMappingFunction from '../mappings/functions/noop';
 import loadMappings from '../mappings/loader';
@@ -49,12 +50,27 @@ export default function useMappings(metadata: SamplerMetadata): MappingsHook {
 
     // Wait for mappingsInfo and the data ('loaded') to be populated,
     // then run a mappings request for 'auto'.
+    // metadata is replaced on every live update, so only reload (and replace
+    // the resolver) when the detected mappings actually change.
+    const autoDetected = useRef<string>();
     useEffect(() => {
-        if (mappingsMetadata && metadata && mappingsType === 'auto') {
-            loadMappings('auto', mappingsMetadata, metadata).then(func => {
-                setMappingsResolver(new MappingsResolver(func));
-            });
+        if (mappingsType !== 'auto') {
+            autoDetected.current = undefined;
+            return;
         }
+        if (!mappingsMetadata || !metadata) {
+            return;
+        }
+
+        const detected = detectMappings(mappingsMetadata, metadata) ?? 'none';
+        if (detected === autoDetected.current) {
+            return;
+        }
+        autoDetected.current = detected;
+
+        loadMappings(detected, mappingsMetadata, metadata).then(func => {
+            setMappingsResolver(new MappingsResolver(func));
+        });
     }, [mappingsType, mappingsMetadata, metadata]);
 
     return {

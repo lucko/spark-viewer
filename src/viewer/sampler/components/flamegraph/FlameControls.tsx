@@ -51,13 +51,13 @@ export default function FlameControls({
                         value={selectedThread ? threadKey(selectedThread) : ''}
                         onChange={e => setSelectedThread(e.target.value)}
                     >
-                        {threads.map(thread => {
+                        {threads.map((thread, i) => {
                             const id = threadKey(thread);
                             const pct = total
                                 ? (timeSelector.getTime(thread) / total) * 100
                                 : 0;
                             return (
-                                <option key={id} value={id}>
+                                <option key={i} value={id}>
                                     {threadName(thread)} ({pct.toFixed(1)}%)
                                 </option>
                             );
@@ -76,9 +76,12 @@ export default function FlameControls({
     );
 }
 
-/** A stable, unique key for a thread node (names are not unique). */
+/**
+ * Identifies a thread across live data updates. Node ids are reassigned for
+ * every payload, so (like the call tree) threads are identified by name.
+ */
 export function threadKey(node: VirtualNode): string {
-    return String(node.getId());
+    return threadName(node);
 }
 
 export function threadName(node: VirtualNode): string {

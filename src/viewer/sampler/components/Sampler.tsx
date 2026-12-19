@@ -75,9 +75,10 @@ export default function Sampler({
     const mappings = useMappings(metadata);
     const infoPoints = useInfoPoints();
     const [displayMode, setDisplayMode] = useState<DisplayMode>('tree');
-    // the frame the flame graph is rooted at, if opened via "View as Flame Graph"
+    // the frame the flame graph is rooted at, if opened via "View as Flame
+    // Graph". This is a snapshot: it isn't updated by live data.
     const [flameRoot, setFlameRoot] = useState<VirtualNode>();
-    const [flameThreadId, setFlameThreadId] = useState<string>();
+    const [flameThreadKey, setFlameThreadKey] = useState<string>();
     const [view, setView] = useState<View>(VIEW_ALL);
     const [showRefineGraph, setShowRefineGraph] = useToggle(
         'prefShowGraph',
@@ -171,13 +172,20 @@ export default function Sampler({
         [data, getTime]
     );
     const flameThread =
-        flameThreads.find(t => threadKey(t) === flameThreadId) ??
+        flameThreads.find(t => threadKey(t) === flameThreadKey) ??
         flameThreads[0];
     const flameData = flameRoot ?? flameThread;
-    const showFlame = onProfilerTab && displayMode === 'flame' && !!flameData;
+    const showFlame = onProfilerTab && displayMode === 'flame';
 
-    function selectFlameThread(id: string) {
-        setFlameThreadId(id);
+    // like the call tree, keep the flame graph mounted (but hidden) once it's
+    // been opened, so its zoom survives switching views/tabs
+    const [flameOpened, setFlameOpened] = useState(false);
+    if (showFlame && !flameOpened) {
+        setFlameOpened(true);
+    }
+
+    function selectFlameThread(key: string) {
+        setFlameThreadKey(key);
         setFlameRoot(undefined);
     }
 
@@ -197,29 +205,25 @@ export default function Sampler({
         const node = args.props?.node;
         if (!node) return;
 
-        // A raw thread node from the "all" view: just select that thread.
-        // (Thread nodes from the flat/sources views are filtered, so they
-        // are kept as a custom root instead.)
+        // a whole thread from the "all" view: just select that thread
         if (
             node instanceof BasicVirtualNode &&
             node.getDetails().type === 'thread'
         ) {
-            setFlameThreadId(threadKey(node));
-            setFlameRoot(undefined);
+            selectFlameThread(threadKey(node));
             setDisplayMode('flame');
             return;
         }
 
-        // Remember which thread the frame belongs to, so "reset" goes back
-        // to it. Only follow unambiguous (single-parent) paths: merged nodes
-        // in the flat/sources views can have several parents.
+        // select the frame's thread too (if unambiguous), so "whole thread"
+        // goes back to it
         let ancestor: VirtualNode | undefined = node;
         while (ancestor && ancestor.getDetails().type !== 'thread') {
             const parents: VirtualNode[] = ancestor.getParents();
             ancestor = parents.length === 1 ? parents[0] : undefined;
         }
         if (ancestor instanceof BasicVirtualNode) {
-            setFlameThreadId(threadKey(ancestor));
+            setFlameThreadKey(threadKey(ancestor));
         }
 
         setFlameRoot(node);
@@ -307,8 +311,11 @@ export default function Sampler({
                 />
             )}
 
-            {showFlame && (
-                <div className="flameview">
+            {flameOpened && flameData && (
+                <div
+                    className="flameview"
+                    style={{ display: showFlame ? undefined : 'none' }}
+                >
                     <div className="header view-header">
                         <p className="view-description">
                             Click a frame to zoom in, and a parent frame to zoom
