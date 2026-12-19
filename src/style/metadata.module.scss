@@ -831,29 +831,41 @@ $md-headline: 26px; // headline numbers (World summary)
                     letter-spacing: normal;
                 }
 
-                .entity-grid ul,
-                .region-details ul {
+                // ranked top-to-bottom, then into the next column, so the
+                // order reads like a list rather than across the page
+                .entity-grid .ranked-counts {
+                    columns: 220px;
+                    column-gap: 40px;
+                }
+
+                // rank, name, count, and a bar for the share of the top entry
+                // (entity + chunk lists)
+                .ranked-counts {
+                    // the count column has a minimum width so every row's bar
+                    // ends at the same point and the counts line up
+                    --count-width: 6ch;
+
                     list-style: none;
                     margin: 0;
                     padding: 0;
-                }
 
-                .entity-grid ul {
-                    display: grid;
-                    grid-template-columns: repeat(
-                        auto-fill,
-                        minmax(220px, 1fr)
-                    );
-                    gap: 4px 40px;
-                }
+                    li {
+                        display: grid;
+                        grid-template-columns:
+                            1.6em minmax(0, 1fr)
+                            minmax(var(--count-width), max-content);
+                        column-gap: 10px;
+                        row-gap: 5px;
+                        padding: 5px 0;
+                        font-size: $md-small;
+                        break-inside: avoid;
+                    }
 
-                // name on the left, count right-aligned (entity + chunk lists)
-                li {
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 2px 0;
-                    font-size: $md-small;
+                    .count-rank {
+                        color: var(--text-muted);
+                        text-align: right;
+                        font-variant-numeric: tabular-nums;
+                    }
 
                     .count-name {
                         min-width: 0;
@@ -868,16 +880,47 @@ $md-headline: 26px; // headline numbers (World summary)
                         > .icon-missing {
                             padding-right: 22px; // 16px icon + 6px margin
                         }
+
+                        // chunk coordinates: "x 123  z 456"
+                        > .coord + .coord {
+                            margin-left: 10px;
+                        }
                     }
 
                     .count-value {
                         color: var(--text-white);
+                        text-align: right;
                         font-variant-numeric: tabular-nums;
                     }
 
-                    &.count-more {
-                        color: var(--text-muted);
+                    // under the name only, so it doesn't run into the count
+                    .count-bar {
+                        grid-column: 2;
+                        height: 3px;
+                        border-radius: 2px;
+                        background-color: var(--border-color);
+                        overflow: hidden;
+
+                        > span {
+                            display: block;
+                            min-width: 2px;
+                            height: 100%;
+                            // same neutral fill as the non-heap memory bar
+                            background-color: var(--text-secondary);
+                        }
                     }
+                }
+
+                // room for "1,234 entities"
+                .chunk-counts {
+                    --count-width: 14ch;
+                }
+
+                // lines up with the names, past the rank column
+                .count-more {
+                    margin: 6px 0 0 calc(1.6em + 10px);
+                    font-size: $md-small;
+                    color: var(--text-muted);
                 }
 
                 // pick a region on the left, see its details on the right
@@ -918,7 +961,7 @@ $md-headline: 26px; // headline numbers (World summary)
 
                         &.selected {
                             background-color: var(--bg-secondary);
-                            box-shadow: inset 3px 0 0 var(--accent-yellow);
+                            box-shadow: inset 3px 0 0 var(--border-light);
                         }
                     }
 

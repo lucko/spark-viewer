@@ -13,15 +13,17 @@ export default function EntityCountsList({
 }: EntityCountsListProps) {
     const entries = Object.entries(entityCounts).sort((a, b) => b[1] - a[1]);
     const entriesToDisplay = entries.slice(0, 15);
+    const max = entriesToDisplay[0]?.[1] || 1;
 
     return (
-        <ul>
-            {entriesToDisplay.map(([name, count]) => {
+        <ol className="ranked-counts">
+            {entriesToDisplay.map(([name, count], i) => {
                 if (name.startsWith('minecraft:')) {
                     name = name.substring('minecraft:'.length);
                 }
                 return (
                     <li key={name}>
+                        <span className="count-rank">{i + 1}</span>
                         <span className="count-name">
                             <Suspense fallback={null}>
                                 <MinecraftIcon name={name} />
@@ -31,9 +33,14 @@ export default function EntityCountsList({
                         <span className="count-value">
                             {count.toLocaleString()}
                         </span>
+                        <span className="count-bar" aria-hidden>
+                            <span
+                                style={{ width: `${(count / max) * 100}%` }}
+                            />
+                        </span>
                     </li>
                 );
             })}
-        </ul>
+        </ol>
     );
 }

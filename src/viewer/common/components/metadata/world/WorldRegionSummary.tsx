@@ -130,7 +130,6 @@ export default function WorldRegionSummary({
                                 {region.chunks.length}
                             </span>
                         </span>
-                        <span className="md-muted">entities</span>
                     </h4>
                     <ChunkCountsList chunks={region.chunks} />
                 </div>
