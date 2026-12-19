@@ -1,8 +1,12 @@
 import {
+    faClock,
     faCoffee,
+    faCube,
+    faGamepad,
     faMicrochip,
     faServer,
     faStopwatch,
+    faUsers,
     IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -23,6 +27,7 @@ import {
     formatDuration,
 } from '../../../util/format';
 import { sourceNoun } from '../../../util/metadata';
+import { diskColor, memoryColor } from '../../../util/thresholds';
 import Avatar from '../../Avatar';
 
 export interface PlatformStatisticsProps {
@@ -63,17 +68,19 @@ export default function PlatformStatistics({
         ...Object.keys(systemStatistics?.gc ?? {}),
     ];
 
-    const stats: Row[] = [
+    const stats: Stat[] = [
         [
             isApplication ? 'Application' : 'Platform',
             platform?.brand || platform?.name,
+            faCube,
         ],
-        ['Minecraft', platform?.minecraftVersion],
+        ['Minecraft', platform?.minecraftVersion, faGamepad],
         [
             'Players',
             positive(platformStatistics?.playerCount)?.toLocaleString(),
+            faUsers,
         ],
-        ['Uptime', duration(serverUptime(metadata))],
+        ['Uptime', duration(serverUptime(metadata)), faClock],
     ];
 
     return (
@@ -121,13 +128,19 @@ export default function PlatformStatistics({
                             ['CPU threads', positive(cpu?.threads)],
                             [
                                 'Memory',
-                                usedOfTotal(systemStatistics.memory?.physical),
+                                usage(
+                                    systemStatistics.memory?.physical,
+                                    memoryColor
+                                ),
                             ],
                             [
                                 'Swap',
-                                usedOfTotal(systemStatistics.memory?.swap),
+                                usage(
+                                    systemStatistics.memory?.swap,
+                                    memoryColor
+                                ),
                             ],
-                            ['Disk', usedOfTotal(systemStatistics.disk)],
+                            ['Disk', usage(systemStatistics.disk, diskColor)],
                         ]}
                     />
                 )}
@@ -296,18 +309,24 @@ export function detectGc(names: string[]): string | undefined {
 }
 
 type Row = [string, ReactNode];
+type Stat = [string, ReactNode, IconDefinition];
 
-function SummaryStrip({ stats }: { stats: Row[] }) {
+function SummaryStrip({ stats }: { stats: Stat[] }) {
     const visible = stats.filter(([, value]) => isPresent(value));
     if (!visible.length) {
         return null;
     }
     return (
         <div className="md-cards platform-summary">
-            {visible.map(([label, value]) => (
+            {visible.map(([label, value, icon]) => (
                 <div key={label} className="md-card md-stat">
-                    <div className="md-stat-label">{label}</div>
-                    <div className="md-stat-value">{value}</div>
+                    <div className="platform-stat-icon">
+                        <FontAwesomeIcon icon={icon} />
+                    </div>
+                    <div className="platform-stat-text">
+                        <div className="md-stat-label">{label}</div>
+                        <div className="md-stat-value">{value}</div>
+                    </div>
                 </div>
             ))}
         </div>
@@ -387,11 +406,27 @@ function date(time: number | undefined) {
     return positive(time) && formatDate(time!).join(' ');
 }
 
-function usedOfTotal(
-    pool: { used: number; total: number } | undefined
-): string | undefined {
+/** "used / total", with a bar coloured by how full it is. */
+function usage(
+    pool: { used: number; total: number } | undefined,
+    color: (fraction: number) => string
+): ReactNode {
     if (!pool || !(pool.total > 0)) return undefined;
-    return `${formatBytes(Math.max(pool.used, 0))} / ${formatBytes(pool.total)}`;
+    const used = Math.max(pool.used, 0);
+    const fraction = Math.min(used / pool.total, 1);
+    return (
+        <div className="platform-usage">
+            {formatBytes(used)} / {formatBytes(pool.total)}
+            <div className="usage-bar thin" aria-hidden>
+                <div
+                    style={{
+                        width: `${fraction * 100}%`,
+                        background: color(fraction),
+                    }}
+                />
+            </div>
+        </div>
+    );
 }
 
 function plural(n: number, one: string, many = one + 's') {

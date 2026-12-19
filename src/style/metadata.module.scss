@@ -110,6 +110,30 @@ $md-headline: 26px; // headline numbers (World summary)
                 }
             }
 
+            // horizontal usage bar (memory tab, platform system card)
+            .usage-bar {
+                height: 10px;
+                border-radius: 3px;
+                overflow: hidden;
+                background-color: var(--border-color);
+                position: relative;
+
+                > div {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    height: 100%;
+                }
+
+                .usage-bar-committed {
+                    opacity: 0.3;
+                }
+
+                &.thin {
+                    height: 4px;
+                }
+            }
+
             .md-table {
                 width: 100%;
                 border-collapse: collapse;
@@ -271,6 +295,32 @@ $md-headline: 26px; // headline numbers (World summary)
                 margin-bottom: 10px;
                 grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 
+                // icon on the left, label + value on the right
+                .md-stat {
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                }
+
+                // fixed width so the labels line up across the cards
+                .platform-stat-icon {
+                    flex: 0 0 auto;
+                    display: flex;
+                    justify-content: center;
+                    width: 22px;
+                    padding: 0 4px;
+                    color: var(--text-muted);
+
+                    svg {
+                        width: 20px;
+                        height: 20px;
+                    }
+                }
+
+                .platform-stat-text {
+                    min-width: 0;
+                }
+
                 .md-stat-value {
                     overflow-wrap: anywhere;
                 }
@@ -331,6 +381,14 @@ $md-headline: 26px; // headline numbers (World summary)
                         margin: 0;
                         color: var(--text-white);
                         overflow-wrap: anywhere;
+                    }
+
+                    // used / total, with a thin bar underneath
+                    .platform-usage {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 4px;
+                        padding-bottom: 2px;
                     }
                 }
             }
@@ -483,29 +541,6 @@ $md-headline: 26px; // headline numbers (World summary)
                     p {
                         margin: 8px 0 0 0;
                         font-size: $md-small;
-                    }
-                }
-
-                .usage-bar {
-                    height: 10px;
-                    border-radius: 3px;
-                    overflow: hidden;
-                    background-color: var(--border-color);
-                    position: relative;
-
-                    > div {
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        height: 100%;
-                    }
-
-                    .usage-bar-committed {
-                        opacity: 0.3;
-                    }
-
-                    &.thin {
-                        height: 4px;
                     }
                 }
 
