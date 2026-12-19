@@ -5,9 +5,11 @@ export interface ChunkCountsListProps {
     chunks: WorldStatistics_Chunk[];
 }
 
+const MAX_CHUNKS = 10;
+
 export default function ChunkCountsList({ chunks }: ChunkCountsListProps) {
-    const chunksToDisplay = chunks.slice(0, 10);
-    const more = chunks.length - 10;
+    const chunksToDisplay = chunks.slice(0, MAX_CHUNKS);
+    const more = chunks.length - MAX_CHUNKS;
     const max = chunksToDisplay[0]?.totalEntities || 1;
 
     return (

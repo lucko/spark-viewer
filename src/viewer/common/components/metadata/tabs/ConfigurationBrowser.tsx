@@ -9,33 +9,26 @@ import { ReactNode, useEffect, useState } from 'react';
 import { valueType } from '../../../util/format';
 import MetadataSearch from '../MetadataSearch';
 
-/** A nested configuration object, e.g. the parsed contents of a config file. */
 type ConfigObject = Record<string, unknown>;
-
-/** A `[key, value]` pair from a {@link ConfigObject}. */
 type ConfigEntry = [string, unknown];
 
-/** An "expand all" / "collapse all" request. */
-interface ExpandRequest {
-    open: boolean;
-    /** Incremented on every request, so repeated requests are still seen. */
-    version: number;
-}
-
-/** State shared by every branch of a configuration tree. */
-interface TreeControl {
-    /** The current search query, trimmed and lower-cased. */
+interface ConfigTreeQuery {
+    // the current search query, trimmed and lower-cased
     query: string;
     expand: ExpandRequest;
 }
 
-/** A folder of config files, e.g. `paper/` containing `global.yml`. */
+interface ExpandRequest {
+    open: boolean;
+    // incremented on every request
+    version: number;
+}
+
 interface ConfigFolder {
     name: string;
     files: ConfigEntry[];
 }
 
-/** The top-level entries of the browsed data, grouped by how they render. */
 interface GroupedEntries {
     /** Plain values, shown together in a single card. */
     scalars: ConfigEntry[];
@@ -46,10 +39,9 @@ interface GroupedEntries {
     folders: ConfigFolder[];
 }
 
-/** Marker key written into config files (e.g. by Paper); not a setting. */
 const VERSION_KEY = '_version';
 
-const NO_CONTROL: TreeControl = {
+const BLANK_QUERY: ConfigTreeQuery = {
     query: '',
     expand: { open: false, version: 0 },
 };
@@ -59,19 +51,15 @@ export interface ConfigurationBrowserProps {
     description: ReactNode;
 }
 
-/**
- * Browsable, searchable view of a nested configuration object. Each top-level
- * object (e.g. a config file) is shown as a collapsible card.
- */
 export function ConfigurationBrowser({
     data,
     description,
 }: ConfigurationBrowserProps) {
     const [search, setSearch] = useState('');
-    const [expand, setExpand] = useState<ExpandRequest>(NO_CONTROL.expand);
+    const [expand, setExpand] = useState<ExpandRequest>(BLANK_QUERY.expand);
 
     const query = search.trim().toLowerCase();
-    const control: TreeControl = { query, expand };
+    const control: ConfigTreeQuery = { query, expand };
 
     const entries = Object.entries(data).filter(([key, value]) =>
         entryMatches(key, value, query)
@@ -115,7 +103,7 @@ export function ConfigurationBrowser({
                 <div className="md-card config-card">
                     <ConfigurationObject
                         data={Object.fromEntries(scalars)}
-                        control={control}
+                        query={control}
                     />
                 </div>
             )}
@@ -136,16 +124,15 @@ export function ConfigurationBrowser({
 
 export interface ConfigurationObjectProps {
     data: Record<string, any>;
-    control?: TreeControl;
+    query?: ConfigTreeQuery;
 }
 
-/** A nested list of the (matching) keys and values in a config object. */
 export default function ConfigurationObject({
     data,
-    control = NO_CONTROL,
+    query = BLANK_QUERY,
 }: ConfigurationObjectProps) {
     const entries = Object.entries(data).filter(([key, value]) =>
-        entryMatches(key, value, control.query)
+        entryMatches(key, value, query.query)
     );
     return (
         <ul>
@@ -155,14 +142,14 @@ export default function ConfigurationObject({
                         key={name}
                         name={name}
                         value={value}
-                        control={control}
+                        query={query}
                     />
                 ) : (
                     <ScalarValue
                         key={name}
                         name={name}
                         value={value}
-                        query={control.query}
+                        query={query.query}
                     />
                 )
             )}
@@ -172,10 +159,9 @@ export default function ConfigurationObject({
 
 interface FolderSectionProps {
     folder: ConfigFolder;
-    control: TreeControl;
+    control: ConfigTreeQuery;
 }
 
-/** A titled group of config file cards. */
 function FolderSection({ folder, control }: FolderSectionProps) {
     const { name, files } = folder;
     const { query } = control;
@@ -202,7 +188,7 @@ function FolderSection({ folder, control }: FolderSectionProps) {
 
 interface ConfigSectionsProps {
     files: ConfigEntry[];
-    control: TreeControl;
+    control: ConfigTreeQuery;
 }
 
 function ConfigSections({ files, control }: ConfigSectionsProps) {
@@ -213,7 +199,7 @@ function ConfigSections({ files, control }: ConfigSectionsProps) {
                     key={name}
                     name={name}
                     value={value as ConfigObject}
-                    control={control}
+                    query={control}
                 />
             ))}
         </>
@@ -223,12 +209,11 @@ function ConfigSections({ files, control }: ConfigSectionsProps) {
 interface BranchProps {
     name: string;
     value: ConfigObject;
-    control: TreeControl;
+    query: ConfigTreeQuery;
 }
 
-/** A collapsible card for a single config file. */
-function ConfigSection({ name, value, control }: BranchProps) {
-    const { isOpen, toggle, childControl } = useBranch(name, control);
+function ConfigSection({ name, value, query }: BranchProps) {
+    const { isOpen, toggle, childQuery } = useBranch(name, query);
 
     return (
         <div className="md-card config-card">
@@ -241,22 +226,19 @@ function ConfigSection({ name, value, control }: BranchProps) {
                     icon={isOpen ? faChevronDown : faChevronRight}
                 />
                 <span className="config-card-name">
-                    <Highlight text={name} query={control.query} />
+                    <Highlight text={name} query={query.query} />
                 </span>
                 <span className="md-muted">
                     {plural(settingKeys(value).length, 'key')}
                 </span>
             </button>
-            {isOpen && (
-                <ConfigurationObject data={value} control={childControl} />
-            )}
+            {isOpen && <ConfigurationObject data={value} query={childQuery} />}
         </div>
     );
 }
 
-/** A collapsible nested object within a config tree. */
-function ObjectValue({ name, value, control }: BranchProps) {
-    const { isOpen, toggle, childControl } = useBranch(name, control);
+function ObjectValue({ name, value, query }: BranchProps) {
+    const { isOpen, toggle, childQuery } = useBranch(name, query);
 
     return (
         <li>
@@ -265,12 +247,10 @@ function ObjectValue({ name, value, control }: BranchProps) {
                 style={{ cursor: 'pointer' }}
                 onClick={toggle}
             >
-                <Highlight text={name} query={control.query} />{' '}
+                <Highlight text={name} query={query.query} />{' '}
                 <FontAwesomeIcon icon={isOpen ? faMinusSquare : faPlusSquare} />
             </span>
-            {isOpen && (
-                <ConfigurationObject data={value} control={childControl} />
-            )}
+            {isOpen && <ConfigurationObject data={value} query={childQuery} />}
         </li>
     );
 }
@@ -281,7 +261,6 @@ interface ScalarValueProps {
     query: string;
 }
 
-/** A `key: value` line, with the value coloured by its type. */
 function ScalarValue({ name, value, query }: ScalarValueProps) {
     return (
         <li>
@@ -298,7 +277,6 @@ interface EmptyConfigsProps {
     query: string;
 }
 
-/** One muted line listing config files that have no settings. */
 function EmptyConfigs({ files, query }: EmptyConfigsProps) {
     if (files.length === 0) {
         return null;
@@ -346,23 +324,18 @@ function Highlight({ text, query }: HighlightProps) {
 interface BranchState {
     isOpen: boolean;
     toggle: () => void;
-    /** The control to pass to this branch's children. */
-    childControl: TreeControl;
+    childQuery: ConfigTreeQuery;
 }
 
 /**
  * State for a collapsible, named branch of the tree.
- *
- * While searching, a branch that leads to a match is opened automatically. If
- * the branch's own name matches, it is left closed (the match is visible
- * already) and, once opened, its children are shown unfiltered.
  */
-function useBranch(name: string, control: TreeControl): BranchState {
-    const nameMatches = matches(name, control.query);
-    const forcedOpen = !!control.query && !nameMatches;
-    const [isOpen, toggle] = useOpenState(control, forcedOpen);
-    const childControl = nameMatches ? clearQuery(control) : control;
-    return { isOpen, toggle, childControl };
+function useBranch(name: string, query: ConfigTreeQuery): BranchState {
+    const nameMatches = matches(name, query.query);
+    const forcedOpen = !!query.query && !nameMatches;
+    const [isOpen, toggle] = useOpenState(query, forcedOpen);
+    const childQuery = nameMatches ? clearQuery(query) : query;
+    return { isOpen, toggle, childQuery };
 }
 
 /**
@@ -371,11 +344,10 @@ function useBranch(name: string, control: TreeControl): BranchState {
  * collapses it for the current query.
  */
 function useOpenState(
-    control: TreeControl,
+    query: ConfigTreeQuery,
     forcedOpen: boolean
 ): [isOpen: boolean, toggle: () => void] {
-    const { query } = control;
-    const { open: requestedOpen, version } = control.expand;
+    const { open: requestedOpen, version } = query.expand;
 
     const [open, setOpen] = useState(requestedOpen);
     // the query the user collapsed this branch for, overriding `forcedOpen`
@@ -384,19 +356,19 @@ function useOpenState(
     useEffect(() => {
         if (version > 0) {
             setOpen(requestedOpen);
-            setClosedForQuery(requestedOpen ? null : query);
+            setClosedForQuery(requestedOpen ? null : query.query);
         }
         // only respond to new expand/collapse requests
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [requestedOpen, version]);
 
-    const isOpen = open || (forcedOpen && closedForQuery !== query);
+    const isOpen = open || (forcedOpen && closedForQuery !== query.query);
 
     const toggle = () => {
         if (isOpen) {
             setOpen(false);
             if (forcedOpen) {
-                setClosedForQuery(query);
+                setClosedForQuery(query.query);
             }
         } else {
             setOpen(true);
@@ -447,37 +419,25 @@ function isObject(value: unknown): value is ConfigObject {
     return typeof value === 'object' && value !== null;
 }
 
-/**
- * A top-level key like "paper/" whose children are all objects is a folder of
- * config files (e.g. paper/global.yml), so each child gets its own card.
- */
 function isFolder(key: string, value: ConfigObject): boolean {
     const children = Object.values(value);
     return key.endsWith('/') && children.length > 0 && children.every(isObject);
 }
 
-/** The keys of a config file, without the `_version` marker. */
 function settingKeys(value: ConfigObject): string[] {
     return Object.keys(value).filter(key => key !== VERSION_KEY);
 }
 
-/**
- * A config file with no settings of its own: nothing, or only the `_version`
- * marker that e.g. Paper writes into every per-world file.
- */
 function isEmptyConfig(value: unknown): boolean {
     return isObject(value) && settingKeys(value).length === 0;
 }
 
-/** Does `text` contain `query`? An empty query matches everything. */
 function matches(text: string, query: string): boolean {
     return !query || text.toLowerCase().includes(query);
 }
 
-/** Does this entry (its key, scalar value, or any descendant) match? */
 function entryMatches(key: string, value: unknown, query: string): boolean {
     if (!query) return true;
-    // the _version marker isn't a setting, so it shouldn't produce matches
     if (key === VERSION_KEY) return false;
     if (matches(key, query)) return true;
     if (isObject(value)) {
@@ -488,8 +448,7 @@ function entryMatches(key: string, value: unknown, query: string): boolean {
     return matches(String(value), query);
 }
 
-/** A copy of `control` that no longer filters by the search query. */
-function clearQuery(control: TreeControl): TreeControl {
+function clearQuery(control: ConfigTreeQuery): ConfigTreeQuery {
     return { ...control, query: '' };
 }
 

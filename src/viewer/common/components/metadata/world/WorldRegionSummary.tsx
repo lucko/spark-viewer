@@ -7,11 +7,6 @@ import {
 import ChunkCountsList from './ChunkCountsList';
 import EntityCountsList from './EntityCountsList';
 
-interface Region extends WorldStatistics_Region {
-    world: string;
-    key: string;
-}
-
 export interface WorldRegionSummaryProps {
     worlds: WorldStatistics_World[];
 }
@@ -19,131 +14,166 @@ export interface WorldRegionSummaryProps {
 export default function WorldRegionSummary({
     worlds,
 }: WorldRegionSummaryProps) {
-    const regions = useMemo(() => {
-        const regions: Region[] = [];
-        for (const world of worlds) {
-            for (const worldRegion of world.regions) {
-                // copy the chunks array so the proto data isn't sorted in place
-                const chunks: WorldStatistics_Chunk[] = [
-                    ...worldRegion.chunks,
-                ].sort((a, b) => b.totalEntities - a.totalEntities);
-                regions.push({
-                    ...worldRegion,
-                    chunks,
-                    world: world.name,
-                    key: regionKey(world.name, chunks),
-                });
-            }
-        }
-        regions.sort((a, b) => b.totalEntities - a.totalEntities);
-        return regions;
-    }, [worlds]);
-
+    const regions = useMemo(() => regionsByEntityCount(worlds), [worlds]);
     const [selectedKey, setSelectedKey] = useState<string>();
-    const listRef = useRef<HTMLDivElement>(null);
 
     // fall back to the busiest region (e.g. if live data no longer has the
     // selected one)
-    const selectedIdx = Math.max(
+    const selectedIndex = Math.max(
         0,
-        regions.findIndex(r => r.key === selectedKey)
+        regions.findIndex(region => region.key === selectedKey)
     );
-    const region = regions[selectedIdx];
+    const selected = regions[selectedIndex];
 
-    const combinedEntities = useMemo(() => {
-        const combinedEntities: Record<string, number> = {};
-        for (const chunk of region?.chunks ?? []) {
-            for (const [name, count] of Object.entries(chunk.entityCounts)) {
-                combinedEntities[name] = (combinedEntities[name] ?? 0) + count;
-            }
-        }
-        return combinedEntities;
-    }, [region]);
+    if (!selected) {
+        return null;
+    }
+
+    return (
+        <div className="md-card region-view">
+            <RegionList
+                regions={regions}
+                selectedIndex={selectedIndex}
+                onSelect={setSelectedKey}
+            />
+            <RegionDetails region={selected} />
+        </div>
+    );
+}
+
+const RegionList = ({
+    regions,
+    selectedIndex,
+    onSelect,
+}: {
+    regions: Region[];
+    selectedIndex: number;
+    onSelect: (key: string) => void;
+}) => {
+    const listRef = useRef<HTMLDivElement>(null);
 
     // keep the selected row visible within the scrolling list (e.g. when
     // live data moves it); only scrolls the list, never the page
     useEffect(() => {
         const list = listRef.current;
         const row = list?.querySelector<HTMLElement>('[aria-selected=true]');
-        if (!list || !row) return;
+        if (!list || !row) {
+            return;
+        }
         const top = row.offsetTop - list.offsetTop;
+        const bottom = top + row.offsetHeight;
         if (top < list.scrollTop) {
             list.scrollTop = top;
-        } else if (
-            top + row.offsetHeight >
-            list.scrollTop + list.clientHeight
-        ) {
-            list.scrollTop = top + row.offsetHeight - list.clientHeight;
+        } else if (bottom > list.scrollTop + list.clientHeight) {
+            list.scrollTop = bottom - list.clientHeight;
         }
-    }, [selectedIdx]);
-
-    if (!region) {
-        return null;
-    }
+    }, [selectedIndex]);
 
     return (
-        <div className="md-card region-view">
-            <div
-                className="region-list"
-                role="listbox"
-                aria-label="Regions"
-                ref={listRef}
-            >
-                {regions.map((r, rank) => (
+        <div
+            className="region-list"
+            role="listbox"
+            aria-label="Regions"
+            ref={listRef}
+        >
+            {regions.map((region, rank) => {
+                const isSelected = rank === selectedIndex;
+                return (
                     <button
-                        key={r.key}
+                        key={region.key}
                         role="option"
-                        aria-selected={rank === selectedIdx}
-                        className={
-                            rank === selectedIdx ? 'selected' : undefined
-                        }
-                        onClick={() => setSelectedKey(r.key)}
+                        aria-selected={isSelected}
+                        className={isSelected ? 'selected' : undefined}
+                        onClick={() => onSelect(region.key)}
                     >
                         <span className="region-rank">#{rank + 1}</span>
-                        <span className="region-world">{r.world}</span>
+                        <span className="region-world">{region.world}</span>
                         <span className="region-stats">
-                            {r.totalEntities.toLocaleString()}{' '}
+                            {region.totalEntities.toLocaleString()}{' '}
                             <span className="md-muted">entities</span> ·{' '}
-                            {r.chunks.length}{' '}
+                            {region.chunks.length}{' '}
                             <span className="md-muted">chunks</span>
                         </span>
                     </button>
-                ))}
+                );
+            })}
+        </div>
+    );
+};
+
+const RegionDetails = ({ region }: { region: Region }) => {
+    const entityCounts = useMemo(
+        () => combineEntityCounts(region.chunks),
+        [region]
+    );
+    return (
+        <div className="region-details">
+            <div>
+                <DetailsHeading
+                    title="Entities"
+                    count={region.totalEntities.toLocaleString()}
+                />
+                <EntityCountsList entityCounts={entityCounts} />
             </div>
-            <div className="region-details">
-                <div>
-                    <h4>
-                        <span>
-                            Entities{' '}
-                            <span className="md-muted">
-                                {region.totalEntities.toLocaleString()}
-                            </span>
-                        </span>
-                    </h4>
-                    <EntityCountsList entityCounts={combinedEntities} />
-                </div>
-                <div>
-                    <h4>
-                        <span>
-                            Chunks{' '}
-                            <span className="md-muted">
-                                {region.chunks.length}
-                            </span>
-                        </span>
-                    </h4>
-                    <ChunkCountsList chunks={region.chunks} />
-                </div>
+            <div>
+                <DetailsHeading title="Chunks" count={region.chunks.length} />
+                <ChunkCountsList chunks={region.chunks} />
             </div>
         </div>
     );
+};
+
+const DetailsHeading = ({
+    title,
+    count,
+}: {
+    title: string;
+    count: string | number;
+}) => (
+    <h4>
+        <span>
+            {title} <span className="md-muted">{count}</span>
+        </span>
+    </h4>
+);
+
+interface Region extends WorldStatistics_Region {
+    world: string;
+    key: string;
 }
 
-/**
- * Identifies a region by world and its lowest chunk coordinates, so the
- * selection follows the same region when live data re-sorts the list.
- */
+function regionsByEntityCount(worlds: WorldStatistics_World[]): Region[] {
+    return worlds
+        .flatMap(world =>
+            world.regions.map(region => {
+                const chunks = [...region.chunks].sort(
+                    (a, b) => b.totalEntities - a.totalEntities
+                );
+                return {
+                    ...region,
+                    chunks,
+                    world: world.name,
+                    key: regionKey(world.name, chunks),
+                };
+            })
+        )
+        .sort((a, b) => b.totalEntities - a.totalEntities);
+}
+
+// Keyed by world and lowest chunk coordinates, so the selection follows the
+// same region when live data re-sorts the list.
 function regionKey(world: string, chunks: WorldStatistics_Chunk[]) {
-    const minX = Math.min(...chunks.map(c => c.x));
-    const minZ = Math.min(...chunks.map(c => c.z));
+    const minX = Math.min(...chunks.map(chunk => chunk.x));
+    const minZ = Math.min(...chunks.map(chunk => chunk.z));
     return `${world}@${minX},${minZ}`;
+}
+
+function combineEntityCounts(chunks: WorldStatistics_Chunk[]) {
+    const combined: Record<string, number> = {};
+    for (const chunk of chunks) {
+        for (const [name, count] of Object.entries(chunk.entityCounts)) {
+            combined[name] = (combined[name] ?? 0) + count;
+        }
+    }
+    return combined;
 }

@@ -1,6 +1,6 @@
-import React, { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 
-const MinecraftIcon = React.lazy(
+const MinecraftIcon = lazy(
     () => import('../../../../../components/MinecraftIcon')
 );
 
@@ -8,19 +8,19 @@ export interface EntityCountsListProps {
     entityCounts: Record<string, number>;
 }
 
+const MAX_ENTITY_TYPES = 15;
+
 export default function EntityCountsList({
     entityCounts,
 }: EntityCountsListProps) {
     const entries = Object.entries(entityCounts).sort((a, b) => b[1] - a[1]);
-    const entriesToDisplay = entries.slice(0, 15);
+    const entriesToDisplay = entries.slice(0, MAX_ENTITY_TYPES);
     const max = entriesToDisplay[0]?.[1] || 1;
 
     return (
         <ol className="ranked-counts">
-            {entriesToDisplay.map(([name, count], i) => {
-                if (name.startsWith('minecraft:')) {
-                    name = name.substring('minecraft:'.length);
-                }
+            {entriesToDisplay.map(([id, count], i) => {
+                const name = id.replace(/^minecraft:/, '');
                 return (
                     <li key={name}>
                         <span className="count-rank">{i + 1}</span>
