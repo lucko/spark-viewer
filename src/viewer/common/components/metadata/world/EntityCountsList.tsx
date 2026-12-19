@@ -22,10 +22,15 @@ export default function EntityCountsList({
                 }
                 return (
                     <li key={name}>
-                        <Suspense fallback={null}>
-                            <MinecraftIcon name={name} />
-                        </Suspense>
-                        {name}: <span>{count}</span>
+                        <span className="count-name">
+                            <Suspense fallback={null}>
+                                <MinecraftIcon name={name} />
+                            </Suspense>
+                            {name}
+                        </span>
+                        <span className="count-value">
+                            {count.toLocaleString()}
+                        </span>
                     </li>
                 );
             })}

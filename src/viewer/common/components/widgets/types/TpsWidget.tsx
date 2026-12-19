@@ -1,5 +1,6 @@
 import { PlatformStatistics_Tps } from '../../../../proto/spark_pb';
-import { Formatter, WidgetFormat } from '../format';
+import { tpsColor } from '../../../util/thresholds';
+import { Formatter } from '../format';
 import Widget from '../Widget';
 import WidgetValue from '../WidgetValue';
 
@@ -8,25 +9,8 @@ export interface TpsWidgetProps {
 }
 
 export default function TpsWidget({ tps }: TpsWidgetProps) {
-    const thresholds = {
-        green: 18,
-        yellow: 16,
-    };
-    if (tps.gameTargetTps > 0) {
-        thresholds.green = tps.gameTargetTps * 0.9;
-        thresholds.yellow = tps.gameTargetTps * 0.8;
-    }
-
     const formatter: Formatter = {
-        color: value => {
-            if (value > thresholds.green) {
-                return WidgetFormat.colors.green;
-            } else if (value > thresholds.yellow) {
-                return WidgetFormat.colors.yellow;
-            } else {
-                return WidgetFormat.colors.red;
-            }
-        },
+        color: value => tpsColor(value, tps.gameTargetTps),
         format: value => {
             return value.toLocaleString('en-US', {
                 minimumFractionDigits: 2,

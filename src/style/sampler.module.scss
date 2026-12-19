@@ -151,22 +151,49 @@
             }
         }
 
-        .graph > .header,
-        .allview > .header,
-        .flatview > .header,
-        .sourceview > .header {
+        .graph > .header {
             margin: 0 10px;
             max-width: 1000px;
             font-size: 16px;
 
+            p {
+                margin: 5px 0;
+                font-weight: 300;
+                font-size: 14px;
+                color: var(--text-secondary);
+            }
+        }
+
+        .allview > .view-header,
+        .flatview > .view-header,
+        .sourceview > .view-header,
+        .flameview > .view-header {
+            margin: 4px 10px 0;
+            font-size: 16px;
+
+            .view-description {
+                margin: 0 0 8px 0;
+                font-size: 14px;
+                color: var(--text-muted);
+            }
+
+            .view-options {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px 28px;
+
+                &:empty {
+                    display: none;
+                }
+            }
+
             .button {
-                margin-left: 20px;
-                margin-bottom: 20px;
+                max-width: 520px;
+                margin-bottom: 8px;
 
                 button {
-                    font-size: 16px;
-                    padding-left: 10px;
-                    padding-right: 10px;
+                    font-size: 15px;
+                    padding: 4px 10px;
 
                     span {
                         color: var(--accent-yellow);
@@ -174,9 +201,9 @@
                 }
 
                 p {
-                    margin: 5px 0;
+                    margin: 4px 0 0 2px;
                     font-weight: 300;
-                    font-size: 14px;
+                    font-size: 13px;
                     color: var(--text-secondary);
                 }
             }
@@ -187,6 +214,14 @@
             padding: 20px;
             box-sizing: border-box;
             border-radius: 0.5rem;
+
+            > div {
+                overflow: hidden !important;
+            }
+
+            &.capped > div {
+                overflow-y: auto !important;
+            }
 
             > div > div {
                 overflow-x: clip !important;
@@ -204,6 +239,12 @@
         }
 
         .graph {
+            margin-bottom: 10px;
+
+            &.graph-collapsed {
+                margin-top: -6px;
+            }
+
             .VictoryContainer {
                 max-width: 1500px;
                 margin: 0 auto;

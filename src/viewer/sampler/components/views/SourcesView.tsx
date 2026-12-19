@@ -1,5 +1,6 @@
 import { Dispatch, SetStateAction, useContext, useState } from 'react';
 import TextBox from '../../../../components/TextBox';
+import { sourceNoun } from '../../../common/util/metadata';
 import SourceThreadVirtualNode from '../../node/SourceThreadVirtualNode';
 import SamplerData from '../../SamplerData';
 import {
@@ -108,18 +109,14 @@ const OtherSourcesSection = ({ alreadyShown }: { alreadyShown: string[] }) => {
         return null;
     }
 
-    const sourceNoun = ['Fabric', 'Forge', 'NeoForge'].includes(
-        metadata?.platform?.name!
-    )
-        ? 'mods'
-        : 'plugins';
+    const sourceNounPlural = sourceNoun(metadata?.platform?.name).plural;
 
     return (
         <div className="other-sources">
             <h2>Other</h2>
             <p>
-                The following other {sourceNoun} are installed, but didn&apos;t
-                show up in this profile. Yay!
+                The following other {sourceNounPlural} are installed, but
+                didn&apos;t show up in this profile. Yay!
             </p>
             <ul>
                 {otherSources.map(({ name, version }) => (

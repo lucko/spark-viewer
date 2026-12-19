@@ -1,6 +1,7 @@
 import { PlatformStatistics_Ping } from '../../../../proto/spark_pb';
 import { formatNumber } from '../../../util/format';
-import { Formatter, WidgetFormat } from '../format';
+import { pingColor } from '../../../util/thresholds';
+import { Formatter } from '../format';
 import Widget from '../Widget';
 import WidgetValue from '../WidgetValue';
 
@@ -10,15 +11,7 @@ export interface PingWidgetProps {
 
 export default function PingWidget({ ping }: PingWidgetProps) {
     const formatter: Formatter = {
-        color: value => {
-            if (value >= 200) {
-                return WidgetFormat.colors.red;
-            } else if (value >= 100) {
-                return WidgetFormat.colors.yellow;
-            } else {
-                return WidgetFormat.colors.green;
-            }
-        },
+        color: value => pingColor(value),
         format: value => {
             return formatNumber(value);
         },

@@ -2,11 +2,10 @@ import { CSSProperties } from 'react';
 import { List, RowComponentProps } from 'react-window';
 import { formatBytes } from '../common/util/format';
 import { HeapEntry } from '../proto/spark_pb';
-import HeapData from './HeapData';
 
 export interface HeapTableProps {
-    data: HeapData;
-    searchQuery: string;
+    /** the (already filtered) entries to show */
+    entries: HeapEntry[];
 }
 
 const ROW_HEIGHT = 20;
@@ -34,15 +33,7 @@ function Row({
     );
 }
 
-export default function HeapTable({ data, searchQuery }: HeapTableProps) {
-    let { entries } = data;
-
-    if (searchQuery) {
-        entries = entries.filter(entry =>
-            entry.type.toLowerCase().includes(searchQuery)
-        );
-    }
-
+export default function HeapTable({ entries }: HeapTableProps) {
     return (
         <div className="heap-table">
             <div

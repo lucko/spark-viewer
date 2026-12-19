@@ -1,40 +1,46 @@
-import { Dispatch, SetStateAction } from 'react';
+import { useRef } from 'react';
 import styles from '../../../style/controls.module.scss';
+import StickyLogo from '../../common/components/StickyLogo';
+import ViewerTabs, {
+    ViewerTab,
+    ViewerTabId,
+} from '../../common/components/ViewerTabs';
 import ExportButton from '../../common/components/controls/ExportButton';
-import ShowInfoButton from '../../common/components/controls/ShowInfoButton';
-import { MetadataToggle } from '../../common/hooks/useMetadataToggle';
+import useIsStuck from '../../common/hooks/useIsStuck';
 import { ExportCallback } from '../../common/logic/export';
 import { HeapMetadata } from '../../proto/spark_pb';
 import HeapTitle from '../HeapTitle';
-import SearchBar from './SearchBar';
 
 export interface ControlsProps {
     metadata: HeapMetadata;
-    metadataToggle: MetadataToggle;
-    searchQuery: string;
-    setSearchQuery: Dispatch<SetStateAction<string>>;
+    tabs: ViewerTab[];
+    activeTab: ViewerTabId;
+    setActiveTab: (tab: ViewerTabId) => void;
     exportCallback: ExportCallback;
 }
 
 export default function Controls({
     metadata,
-    metadataToggle,
-    searchQuery,
-    setSearchQuery,
+    tabs,
+    activeTab,
+    setActiveTab,
     exportCallback,
 }: ControlsProps) {
+    const ref = useRef<HTMLDivElement>(null);
+    const stuck = useIsStuck(ref);
+
     return (
-        <div className={styles.controls}>
-            <HeapTitle metadata={metadata} />
-            <ShowInfoButton
-                metadata={metadata}
-                metadataToggle={metadataToggle}
-            />
-            <ExportButton exportCallback={exportCallback} />
-            <SearchBar
-                searchQuery={searchQuery}
-                setSearchQuery={setSearchQuery}
-            />
+        <div className={styles.controls} ref={ref}>
+            <div className="controls-row">
+                <StickyLogo visible={stuck} />
+                <HeapTitle metadata={metadata} />
+                <ViewerTabs
+                    tabs={tabs}
+                    active={activeTab}
+                    setActive={setActiveTab}
+                />
+                <ExportButton exportCallback={exportCallback} />
+            </div>
         </div>
     );
 }

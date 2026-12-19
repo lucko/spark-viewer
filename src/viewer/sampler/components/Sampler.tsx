@@ -1,13 +1,23 @@
+import { faStream } from '@fortawesome/free-solid-svg-icons';
 import dynamic from 'next/dynamic';
-import { Suspense, useEffect, useState } from 'react';
+import {
+    CSSProperties,
+    Suspense,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { Item, ItemParams, Menu } from 'react-contexify';
 import 'react-contexify/dist/ReactContexify.css';
 import { Tooltip } from 'react-tooltip';
 import styles from '../../../style/sampler.module.scss';
 import Notice from '../../common/components/Notice';
 import VersionWarning from '../../common/components/VersionWarning';
-import WidgetsAndMetadata from '../../common/components/WidgetsAndMetadata';
-import useMetadataToggle from '../../common/hooks/useMetadataToggle';
+import ViewerTabContent from '../../common/components/ViewerTabContent';
+import { getViewerTabs, ViewerTabId } from '../../common/components/ViewerTabs';
+import WidgetStrip from '../../common/components/WidgetStrip';
+import useElementHeight from '../../common/hooks/useElementHeight';
 import useSocketClient from '../../common/hooks/useSocketClient';
 import useToggle from '../../common/hooks/useToggle';
 import { ExportCallback } from '../../common/logic/export';
@@ -18,13 +28,17 @@ import useMappings from '../hooks/useMappings';
 import useSearchQuery from '../hooks/useSearchQuery';
 import useSocketBindings from '../hooks/useSocketBindings';
 import useTimeSelector from '../hooks/useTimeSelector';
+import BasicVirtualNode from '../node/BasicVirtualNode';
 import VirtualNode from '../node/VirtualNode';
 import SamplerData from '../SamplerData';
 import { FlatViewData } from '../worker/FlatViewGenerator';
 import RemoteSamplerWorker from '../worker/RemoteSamplerWorker';
 import { SourcesViewData } from '../worker/SourceViewGenerator';
 import Controls from './controls/Controls';
+import { DisplayMode } from './controls/DisplayModeToggle';
+import ProfilerToolbar from './controls/ProfilerToolbar';
 import Flame from './flamegraph/Flame';
+import FlameControls, { threadKey } from './flamegraph/FlameControls';
 import NoData from './misc/NoData';
 import SocketInfo from './misc/SocketInfo';
 import SamplerContext from './SamplerContext';
@@ -60,7 +74,10 @@ export default function Sampler({
     );
     const mappings = useMappings(metadata);
     const infoPoints = useInfoPoints();
-    const [flameData, setFlameData] = useState<VirtualNode>();
+    const [displayMode, setDisplayMode] = useState<DisplayMode>('tree');
+    // the frame the flame graph is rooted at, if opened via "View as Flame Graph"
+    const [flameRoot, setFlameRoot] = useState<VirtualNode>();
+    const [flameThreadId, setFlameThreadId] = useState<string>();
     const [view, setView] = useState<View>(VIEW_ALL);
     const [showRefineGraph, setShowRefineGraph] = useToggle(
         'prefShowGraph',
@@ -132,7 +149,37 @@ export default function Sampler({
         setMetadata,
     });
 
-    const metadataToggle = useMetadataToggle();
+    // Tabs: Profiler (main) | Metrics | Metadata
+    const tabs = useMemo(
+        () => getViewerTabs(metadata, { label: 'Profiler', icon: faStream }),
+        [metadata]
+    );
+    const [activeTab, setActiveTab] = useState<ViewerTabId>('main');
+    const onProfilerTab = activeTab === 'main';
+
+    // the profiler toolbar sticks directly below the (sticky) top bar
+    const controlsRef = useRef<HTMLDivElement>(null);
+    const controlsHeight = useElementHeight(controlsRef);
+
+    // Threads available to the flame graph, busiest first
+    const getTime = timeSelector.getTime;
+    const flameThreads = useMemo(
+        () =>
+            data.threads
+                .map(thread => new BasicVirtualNode(data, thread))
+                .sort((a, b) => getTime(b) - getTime(a)),
+        [data, getTime]
+    );
+    const flameThread =
+        flameThreads.find(t => threadKey(t) === flameThreadId) ??
+        flameThreads[0];
+    const flameData = flameRoot ?? flameThread;
+    const showFlame = onProfilerTab && displayMode === 'flame' && !!flameData;
+
+    function selectFlameThread(id: string) {
+        setFlameThreadId(id);
+        setFlameRoot(undefined);
+    }
 
     // Callback function for the "Toggle bookmark" context menu button
     function handleHighlight(args: ItemParams<{ node: VirtualNode }>) {
@@ -149,37 +196,108 @@ export default function Sampler({
     function handleFlame(args: ItemParams<{ node: VirtualNode }>) {
         const node = args.props?.node;
         if (!node) return;
-        setFlameData(node);
+
+        // A raw thread node from the "all" view: just select that thread.
+        // (Thread nodes from the flat/sources views are filtered, so they
+        // are kept as a custom root instead.)
+        if (
+            node instanceof BasicVirtualNode &&
+            node.getDetails().type === 'thread'
+        ) {
+            setFlameThreadId(threadKey(node));
+            setFlameRoot(undefined);
+            setDisplayMode('flame');
+            return;
+        }
+
+        // Remember which thread the frame belongs to, so "reset" goes back
+        // to it. Only follow unambiguous (single-parent) paths: merged nodes
+        // in the flat/sources views can have several parents.
+        let ancestor: VirtualNode | undefined = node;
+        while (ancestor && ancestor.getDetails().type !== 'thread') {
+            const parents: VirtualNode[] = ancestor.getParents();
+            ancestor = parents.length === 1 ? parents[0] : undefined;
+        }
+        if (ancestor instanceof BasicVirtualNode) {
+            setFlameThreadId(threadKey(ancestor));
+        }
+
+        setFlameRoot(node);
+        setDisplayMode('flame');
     }
 
     const supported =
         metadata?.platform?.sparkVersion && metadata.platform.sparkVersion >= 2;
 
     return (
-        <div className={styles.sampler}>
+        <div
+            className={styles.sampler}
+            style={
+                {
+                    '--controls-height': `${controlsHeight ?? 60}px`,
+                } as CSSProperties
+            }
+        >
             <Notice />
             <Controls
-                data={data}
+                barRef={controlsRef}
                 metadata={metadata}
-                metadataToggle={metadataToggle}
+                tabs={tabs}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
                 exportCallback={exportCallback}
-                showSettings={showSettings}
-                setShowSettings={setShowSettings}
-                view={view}
-                setView={setView}
-                sourcesViewSupported={data.sources.hasSources()}
-                refineGraphSupported={timeSelector.supported}
-                showRefineGraph={showRefineGraph}
-                setShowRefineGraph={setShowRefineGraph}
                 socket={socket}
                 showSocketInfo={showSocketInfo}
                 setShowSocketInfo={setShowSocketInfo}
-                flameData={flameData}
-                setFlameData={setFlameData}
-                searchQuery={searchQuery}
             />
 
-            {showSettings && (
+            {showSocketInfo && socket.socket.socket && (
+                <SocketInfo socket={socket} />
+            )}
+
+            {!supported && <VersionWarning />}
+
+            <WidgetStrip metadata={metadata} />
+
+            <ViewerTabContent tab={activeTab} metadata={metadata} />
+
+            {onProfilerTab && timeSelector.supported && (
+                <Suspense fallback={null}>
+                    <RefineGraph
+                        show={showRefineGraph}
+                        setShow={setShowRefineGraph}
+                        timeSelector={timeSelector}
+                        windowStatistics={data.timeWindowStatistics}
+                    />
+                </Suspense>
+            )}
+
+            {onProfilerTab && (
+                <ProfilerToolbar
+                    metadata={metadata}
+                    displayMode={displayMode}
+                    setDisplayMode={setDisplayMode}
+                    view={view}
+                    setView={setView}
+                    sourcesViewSupported={data.sources.hasSources()}
+                    searchQuery={searchQuery}
+                    showSettings={showSettings}
+                    setShowSettings={setShowSettings}
+                    flameControls={
+                        <FlameControls
+                            threads={flameThreads}
+                            selectedThread={flameThread}
+                            setSelectedThread={selectFlameThread}
+                            customRoot={flameRoot}
+                            resetRoot={() => setFlameRoot(undefined)}
+                            mappings={mappings.mappingsResolver}
+                            timeSelector={timeSelector}
+                        />
+                    }
+                />
+            )}
+
+            {onProfilerTab && showSettings && (
                 <SettingsMenu
                     mappingsMetadata={mappings.mappingsMetadata}
                     mappings={mappings.mappingsType}
@@ -189,37 +307,33 @@ export default function Sampler({
                 />
             )}
 
-            {showSocketInfo && socket.socket.socket && (
-                <SocketInfo socket={socket} />
-            )}
-
-            {!supported && <VersionWarning />}
-
-            <WidgetsAndMetadata
-                metadata={metadata}
-                metadataToggle={metadataToggle}
-            />
-
-            {timeSelector.supported && (
-                <Suspense fallback={null}>
-                    <RefineGraph
-                        show={showRefineGraph}
+            {showFlame && (
+                <div className="flameview">
+                    <div className="header view-header">
+                        <p className="view-description">
+                            Click a frame to zoom in, and a parent frame to zoom
+                            back out. To graph part of the tree, right-click a
+                            frame in the call tree and choose &quot;View as
+                            Flame Graph&quot;.
+                        </p>
+                    </div>
+                    <Flame
+                        flameData={flameData}
+                        mappings={mappings.mappingsResolver}
+                        metadata={metadata}
                         timeSelector={timeSelector}
-                        windowStatistics={data.timeWindowStatistics}
                     />
-                </Suspense>
+                </div>
             )}
 
-            {!!flameData && (
-                <Flame
-                    flameData={flameData}
-                    mappings={mappings.mappingsResolver}
-                    metadata={metadata}
-                    timeSelector={timeSelector}
-                />
-            )}
-
-            <div style={{ display: flameData ? 'none' : undefined }}>
+            <div
+                style={{
+                    display:
+                        onProfilerTab && displayMode === 'tree'
+                            ? undefined
+                            : 'none',
+                }}
+            >
                 <SamplerContext
                     mappings={mappings.mappingsResolver}
                     infoPoints={infoPoints}
@@ -255,7 +369,7 @@ export default function Sampler({
                 </SamplerContext>
             </div>
 
-            {data.threads.length === 0 && (
+            {onProfilerTab && data.threads.length === 0 && (
                 <NoData isConnectedToSocket={!!socket.socket.socket} />
             )}
 

@@ -1,6 +1,8 @@
+import { useMemo, useState } from 'react';
 import Notice from '../common/components/Notice';
-import WidgetsAndMetadata from '../common/components/WidgetsAndMetadata';
-import { useAlwaysOpenMetadataToggle } from '../common/hooks/useMetadataToggle';
+import ViewerTabContent from '../common/components/ViewerTabContent';
+import { getViewerTabs, ViewerTabId } from '../common/components/ViewerTabs';
+import WidgetStrip from '../common/components/WidgetStrip';
 import useSocketClient from '../common/hooks/useSocketClient';
 import useToggle from '../common/hooks/useToggle';
 import { ExportCallback } from '../common/logic/export';
@@ -23,7 +25,10 @@ export default function Health({
     setMetadata,
     exportCallback,
 }: HealthProps) {
-    const metadataToggle = useAlwaysOpenMetadataToggle();
+    const tabs = useMemo(() => getViewerTabs(metadata), [metadata]);
+    const [activeTab, setActiveTab] = useState<ViewerTabId>(
+        tabs[0]?.id ?? 'metadata'
+    );
     const [showSocketInfo, setShowSocketInfo] = useToggle(
         'prefShowSocket',
         false
@@ -43,6 +48,9 @@ export default function Health({
             <Notice />
             <Controls
                 metadata={metadata}
+                tabs={tabs}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
                 exportCallback={exportCallback}
                 socket={socket}
                 showSocketInfo={showSocketInfo}
@@ -51,10 +59,8 @@ export default function Health({
             {showSocketInfo && socket.socket.socket && (
                 <SocketInfo socket={socket} />
             )}
-            <WidgetsAndMetadata
-                metadata={metadata}
-                metadataToggle={metadataToggle}
-            />
+            <WidgetStrip metadata={metadata} />
+            <ViewerTabContent tab={activeTab} metadata={metadata} />
         </div>
     );
 }

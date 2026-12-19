@@ -1,101 +1,67 @@
-import { Dispatch, SetStateAction } from 'react';
+import { Dispatch, RefObject, SetStateAction, useRef } from 'react';
 import styles from '../../../../style/controls.module.scss';
+import StickyLogo from '../../../common/components/StickyLogo';
+import ViewerTabs, {
+    ViewerTab,
+    ViewerTabId,
+} from '../../../common/components/ViewerTabs';
 import ExportButton from '../../../common/components/controls/ExportButton';
-import ShowInfoButton from '../../../common/components/controls/ShowInfoButton';
-import { MetadataToggle } from '../../../common/hooks/useMetadataToggle';
+import useIsStuck from '../../../common/hooks/useIsStuck';
 import { ExportCallback } from '../../../common/logic/export';
 import { SamplerMetadata } from '../../../proto/spark_pb';
-import { SearchQuery } from '../../hooks/useSearchQuery';
 import { SocketBinding } from '../../hooks/useSocketBindings';
-import VirtualNode from '../../node/VirtualNode';
-import SamplerData from '../../SamplerData';
 import SamplerTitle from '../SamplerTitle';
-import { View } from '../views/types';
-import ExitFlameButton from './ExitFlameButton';
-import FlameButton from './FlameButton';
 import LastUpdateSpinner from './LastUpdateSpinner';
-import RefineGraphButton from './RefineGraphButton';
-import SearchBar from './SearchBar';
-import SettingsButton from './SettingsButton';
-import ToggleViewButton from './ToggleViewButton';
 
 export interface ControlsProps {
-    data: SamplerData;
     metadata: SamplerMetadata;
-    metadataToggle: MetadataToggle;
+    tabs: ViewerTab[];
+    activeTab: ViewerTabId;
+    setActiveTab: (tab: ViewerTabId) => void;
     exportCallback: ExportCallback;
-    showSettings: boolean;
-    setShowSettings: Dispatch<SetStateAction<boolean>>;
-    view: View;
-    setView: Dispatch<SetStateAction<View>>;
-    sourcesViewSupported: boolean;
-    refineGraphSupported: boolean;
-    showRefineGraph: boolean;
-    setShowRefineGraph: Dispatch<SetStateAction<boolean>>;
     socket: SocketBinding;
     showSocketInfo: boolean;
     setShowSocketInfo: Dispatch<SetStateAction<boolean>>;
-    flameData?: VirtualNode;
-    setFlameData: Dispatch<SetStateAction<VirtualNode | undefined>>;
-    searchQuery: SearchQuery;
+    /** ref to the sticky top bar, used to offset the profiler toolbar */
+    barRef?: RefObject<HTMLDivElement>;
 }
 
+/**
+ * The sticky top bar: title, page-level tabs, export and live-update status.
+ * Call tree / flame graph controls live in ProfilerToolbar
+ */
 export default function Controls({
-    data,
     metadata,
-    metadataToggle,
+    tabs,
+    activeTab,
+    setActiveTab,
     exportCallback,
-    showSettings,
-    setShowSettings,
-    view,
-    setView,
-    sourcesViewSupported,
-    refineGraphSupported,
-    showRefineGraph,
-    setShowRefineGraph,
     socket,
     showSocketInfo,
     setShowSocketInfo,
-    flameData,
-    setFlameData,
-    searchQuery,
+    barRef,
 }: ControlsProps) {
+    const localRef = useRef<HTMLDivElement>(null);
+    const ref = barRef ?? localRef;
+    const stuck = useIsStuck(ref);
+
     return (
-        <div className={styles.controls}>
-            <SamplerTitle metadata={metadata} />
-            <ShowInfoButton
-                metadata={metadata}
-                metadataToggle={metadataToggle}
-            />
-            <RefineGraphButton
-                refineGraphSupported={refineGraphSupported}
-                showRefineGraph={showRefineGraph}
-                setShowRefineGraph={setShowRefineGraph}
-            />
-            <SettingsButton
-                showSettings={showSettings}
-                setShowSettings={setShowSettings}
-            />
-            {!flameData ? (
-                <>
-                    <ToggleViewButton
-                        metadata={metadata}
-                        view={view}
-                        setView={setView}
-                        sourcesViewSupported={sourcesViewSupported}
-                    />
-                    <FlameButton data={data} setFlameData={setFlameData} />
-                    <ExportButton exportCallback={exportCallback} />
-                    <SearchBar searchQuery={searchQuery} />
-                </>
-            ) : (
-                <ExitFlameButton setFlameData={setFlameData} />
-            )}
-            <LastUpdateSpinner
-                socket={socket}
-                showSocketInfo={showSocketInfo}
-                setShowSocketInfo={setShowSocketInfo}
-            />
+        <div className={styles.controls} ref={ref}>
+            <div className="controls-row">
+                <StickyLogo visible={stuck} />
+                <SamplerTitle metadata={metadata} />
+                <ViewerTabs
+                    tabs={tabs}
+                    active={activeTab}
+                    setActive={setActiveTab}
+                />
+                <ExportButton exportCallback={exportCallback} />
+                <LastUpdateSpinner
+                    socket={socket}
+                    showSocketInfo={showSocketInfo}
+                    setShowSocketInfo={setShowSocketInfo}
+                />
+            </div>
         </div>
     );
 }

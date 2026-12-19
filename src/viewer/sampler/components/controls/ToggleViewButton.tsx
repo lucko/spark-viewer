@@ -1,8 +1,8 @@
-import { faEye } from '@fortawesome/free-solid-svg-icons';
 import { Dispatch, SetStateAction } from 'react';
-import FaButton from '../../../../components/FaButton';
+import { sourceNoun } from '../../../common/util/metadata';
 import { SamplerMetadata } from '../../../proto/spark_pb';
 import { View, VIEW_ALL, VIEW_FLAT, VIEW_SOURCES } from '../views/types';
+import SegmentedToggle, { SegmentedOption } from './SegmentedToggle';
 
 export interface ToggleViewButtonProps {
     metadata: SamplerMetadata;
@@ -17,48 +17,24 @@ export default function ToggleViewButton({
     setView,
     sourcesViewSupported,
 }: ToggleViewButtonProps) {
-    const supportedViews: View[] = [
-        VIEW_ALL,
-        VIEW_FLAT,
-        ...(sourcesViewSupported ? [VIEW_SOURCES] : []),
+    const options: SegmentedOption<View>[] = [
+        { value: VIEW_ALL, label: 'All' },
+        { value: VIEW_FLAT, label: 'Flat' },
     ];
+    if (sourcesViewSupported) {
+        const plural = sourceNoun(metadata?.platform?.name).plural;
+        options.push({
+            value: VIEW_SOURCES,
+            label: plural[0].toUpperCase() + plural.substring(1),
+        });
+    }
 
     return (
-        <>
-            {supportedViews.map(v => {
-                function onClick() {
-                    setView(v);
-                }
-
-                let label;
-                if (v === VIEW_ALL) {
-                    label = 'all';
-                } else if (v === VIEW_FLAT) {
-                    label = 'flat';
-                } else {
-                    label = ['Fabric', 'Forge', 'NeoForge'].includes(
-                        metadata?.platform?.name || ''
-                    )
-                        ? 'mods'
-                        : 'plugins';
-                }
-
-                return (
-                    <FaButton
-                        key={label}
-                        icon={faEye}
-                        onClick={onClick}
-                        title="Toggle the view"
-                        extraClassName={
-                            view === v
-                                ? 'sources-view-button toggled'
-                                : 'sources-view-button'
-                        }
-                    >
-                        <span>{label}</span>
-                    </FaButton>
-                );
-            })}
-        </>
+        <SegmentedToggle
+            options={options}
+            value={view}
+            onChange={setView}
+            ariaLabel="View"
+        />
     );
 }

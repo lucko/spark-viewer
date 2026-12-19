@@ -1,26 +1,170 @@
 .controls {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 10px;
     padding: 10px 0;
-    flex-wrap: wrap;
-    flex-basis: 1;
     position: sticky;
     top: 0;
     background-color: var(--bg-primary);
     z-index: 10;
 
-    > div,
-    > input {
-        flex-grow: 1;
-        flex-shrink: 1;
-        height: 40px;
-    }
-
     :global {
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+
+            > div,
+            > input {
+                flex-grow: 1;
+                flex-shrink: 1;
+                height: 40px;
+            }
+
+            > .viewer-tabs,
+            > .segmented-toggle {
+                flex-grow: 0;
+                flex-shrink: 0;
+            }
+        }
+
         .textbox {
             padding: 0;
             margin: 0;
+        }
+
+        // spark logo: collapsed until the bar sticks, then slides in
+        .sticky-logo {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            width: 0;
+            height: 40px;
+            margin-right: -10px; // cancel the row gap while hidden
+            overflow: hidden;
+            opacity: 0;
+            transition:
+                width 200ms ease-out,
+                margin-right 200ms ease-out,
+                opacity 200ms ease-out;
+
+            &.visible {
+                width: 32px;
+                margin-right: 0;
+                opacity: 1;
+            }
+
+            svg {
+                flex-shrink: 0;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
+
+            // narrow: the row would wrap and the bar would jump in height
+            @media (max-width: 900px) {
+                display: none;
+            }
+        }
+
+        .viewer-tabs,
+        .segmented-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        // very narrow screens: drop the icons so the tabs fit
+        @media (max-width: 500px) {
+            .viewer-tab {
+                padding: 0 10px;
+
+                svg {
+                    display: none;
+                }
+            }
+        }
+
+        .viewer-tab,
+        .segmented-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 14px;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+
+            &:hover {
+                color: var(--text-white);
+            }
+
+            &.toggled {
+                color: var(--text-white);
+                box-shadow: inset 0 -3px 0 var(--border-light);
+            }
+        }
+
+        .flame-controls {
+            flex-grow: 2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 12px;
+            min-width: 0;
+            font-size: 100%;
+            letter-spacing: normal;
+
+            .flame-controls-label {
+                color: var(--text-muted);
+            }
+
+            .flame-controls-root {
+                color: var(--text-white);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            select {
+                height: 30px;
+                padding: 0 28px 0 8px;
+                background-color: var(--bg-tertiary);
+                color: var(--text-white);
+                max-width: 50%;
+            }
+
+            .flame-controls-reset {
+                background-color: var(--bg-tertiary);
+                padding: 4px 10px;
+                white-space: nowrap;
+
+                &:hover {
+                    color: var(--text-white);
+                }
+            }
+        }
+
+        .segmented-toggle {
+            gap: 0;
+
+            > .segmented-button {
+                border-radius: 0;
+
+                &:first-child {
+                    border-radius: 5px 0 0 5px;
+                }
+
+                &:last-child {
+                    border-radius: 0 5px 5px 0;
+                }
+
+                & + .segmented-button {
+                    border-left: 1px solid var(--bg-primary);
+                }
+            }
         }
 
         .button {
@@ -40,13 +184,6 @@
                 color: var(--text-white);
                 box-shadow: inset 0 -3px 0 var(--border-light);
             }
-        }
-
-        .sources-view-button {
-            justify-content: space-around;
-            max-width: 150px;
-            width: unset;
-            padding: 0 3px;
         }
 
         .title {
@@ -84,6 +221,54 @@
 
             > div > div {
                 top: 0px !important;
+            }
+        }
+    }
+}
+
+/* the heap table scrolls inside itself, so its toolbar doesn't need to stick */
+.heapToolbar {
+    position: static;
+
+    :global {
+        .match-count {
+            flex: 0 0 auto;
+            align-self: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+    }
+}
+
+/* the call tree / flame graph toolbar: sticks directly below the top bar */
+.profilerToolbar {
+    top: var(--controls-height, 60px);
+    z-index: 9;
+    padding-top: 6px;
+
+    :global {
+        .controls-row {
+            flex-wrap: nowrap;
+
+            // on narrow screens, let search / thread picker drop to a new line
+            @media (max-width: 900px) {
+                flex-wrap: wrap;
+            }
+        }
+
+        .searchbar {
+            min-width: 120px;
+        }
+
+        .flame-controls {
+            flex: 1 1 0;
+
+            // the thread picker fills the rest of the toolbar
+            select {
+                flex: 1 1 auto;
+                min-width: 0;
+                max-width: none;
+                text-overflow: ellipsis;
             }
         }
     }

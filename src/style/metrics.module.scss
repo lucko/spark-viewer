@@ -1,21 +1,9 @@
 .metrics {
     :global {
-        .header {
-            font-size: 16px;
-            margin: 0 10px;
-
-            > h2 {
-                max-width: 1000px;
-                margin: 0;
-            }
-        }
-
-        .description {
+        .metrics-toolbar {
             display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 10px;
+            justify-content: flex-end;
+            padding: 0 0 10px 0;
         }
 
         .range-selector {

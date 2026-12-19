@@ -3,7 +3,8 @@ import {
     SystemStatistics_Memory_MemoryPool,
 } from '../../../../proto/spark_pb';
 import { formatBytes } from '../../../util/format';
-import { Formatter, WidgetFormat } from '../format';
+import { memoryColor } from '../../../util/thresholds';
+import { Formatter } from '../format';
 import Widget from '../Widget';
 import WidgetSingleValue from '../WidgetSingleValue';
 
@@ -14,16 +15,7 @@ export interface MemoryWidgetProps {
 
 export default function MemoryWidget({ memory, label }: MemoryWidgetProps) {
     const formatter: Formatter = {
-        color: (value, total) => {
-            const percent = value / total;
-            if (percent > 0.9) {
-                return WidgetFormat.colors.red;
-            } else if (percent > 0.65) {
-                return WidgetFormat.colors.yellow;
-            } else {
-                return WidgetFormat.colors.green;
-            }
-        },
+        color: (value, total) => memoryColor(value / total),
         format: value => {
             return formatBytes(value);
         },

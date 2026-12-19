@@ -70,3 +70,21 @@ export function formatNumber(value: number) {
         useGrouping: false,
     });
 }
+
+export type ValueType = 'true' | 'false' | 'number' | 'string' | 'null';
+
+// plain numbers, optionally with a size suffix (512m, 32G, 64KB)
+const NUMBER_LIKE = /^-?\d+(\.\d+)?([kKmMgGtT][bB]?)?$/;
+
+/**
+ * How a config / flag / game rule value should be coloured.
+ */
+export function valueType(value: unknown): ValueType {
+    if (value === null || value === undefined) return 'null';
+    if (typeof value === 'boolean') return value ? 'true' : 'false';
+    if (typeof value === 'number') return 'number';
+    const text = String(value);
+    if (text === 'true' || text === 'false') return text;
+    if (NUMBER_LIKE.test(text)) return 'number';
+    return 'string';
+}

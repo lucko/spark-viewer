@@ -15,20 +15,21 @@ export default function ChunkCountsList({ chunks }: ChunkCountsListProps) {
                 {chunksToDisplay.map(chunk => (
                     <li key={`${chunk.x},${chunk.z}`}>
                         <span
+                            className="count-name"
                             data-tooltip-id="chunk-tp-tooltip"
                             data-tooltip-content={`/tp ${chunk.x * 16} ~ ${chunk.z * 16}`}
                         >
                             {chunk.x}, {chunk.z}
-                        </span>{' '}
-                        ({chunk.totalEntities}{' '}
-                        {chunk.totalEntities === 1 ? 'entity' : 'entities'})
+                        </span>
+                        <span
+                            className="count-value"
+                            title={`${chunk.totalEntities.toLocaleString()} entities`}
+                        >
+                            {chunk.totalEntities.toLocaleString()}
+                        </span>
                     </li>
                 ))}
-                {more > 0 && (
-                    <li style={{ listStyleType: 'none' }}>
-                        ... and {more} more
-                    </li>
-                )}
+                {more > 0 && <li className="count-more">and {more} more</li>}
             </ul>
             <Tooltip id="chunk-tp-tooltip" place="left" clickable />
         </>

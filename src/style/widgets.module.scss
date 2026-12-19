@@ -98,3 +98,20 @@
         }
     }
 }
+
+.widgetStrip {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 10px;
+
+    > div {
+        margin-bottom: 0;
+    }
+
+    :global {
+        .expand-toggle {
+            margin-top: 4px;
+        }
+    }
+}

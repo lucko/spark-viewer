@@ -1,6 +1,10 @@
-import { faRuler } from '@fortawesome/free-solid-svg-icons';
+import {
+    faChevronDown,
+    faChevronUp,
+    faRuler,
+} from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useState } from 'react';
+import { Dispatch, SetStateAction, useState } from 'react';
 import { WindowStatistics } from '../../../proto/spark_pb';
 import { TimeSelector } from '../../hooks/useTimeSelector';
 import RefineGraphChart from './RefineGraphChart';
@@ -9,12 +13,14 @@ import { ChartDataWrapper, IGNORED_KEYS, WindowStatisticsKey } from './util';
 
 export interface GraphProps {
     show: boolean;
+    setShow: Dispatch<SetStateAction<boolean>>;
     timeSelector: TimeSelector;
     windowStatistics: Record<number, WindowStatistics>;
 }
 
 export default function RefineGraph({
     show,
+    setShow,
     timeSelector,
     windowStatistics,
 }: GraphProps) {
@@ -44,8 +50,18 @@ export default function RefineGraph({
         return keys;
     });
 
+    const toggle = (
+        <button
+            className="expand-toggle"
+            onClick={() => setShow(value => !value)}
+        >
+            <FontAwesomeIcon icon={show ? faChevronUp : faChevronDown} />{' '}
+            {show ? 'hide refine graph' : 'show refine graph'}
+        </button>
+    );
+
     if (!show) {
-        return null;
+        return <div className="graph graph-collapsed">{toggle}</div>;
     }
 
     const maxTime = Math.max(...times);
@@ -112,6 +128,8 @@ export default function RefineGraph({
                 statisticKeys={statisticKeys}
                 setStatisticKeys={setStatisticKeys}
             />
+
+            {toggle}
         </div>
     );
 }
