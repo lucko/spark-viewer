@@ -1,6 +1,5 @@
 import { faUndo } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { TimeSelector } from '../../hooks/useTimeSelector';
 import { MappingsResolver } from '../../mappings/resolver';
 import VirtualNode from '../../node/VirtualNode';
 
@@ -11,7 +10,6 @@ export interface FlameControlsProps {
     customRoot?: VirtualNode;
     resetRoot: () => void;
     mappings: MappingsResolver;
-    timeSelector: TimeSelector;
 }
 
 /**
@@ -25,10 +23,7 @@ export default function FlameControls({
     customRoot,
     resetRoot,
     mappings,
-    timeSelector,
 }: FlameControlsProps) {
-    const total = threads.reduce((acc, t) => acc + timeSelector.getTime(t), 0);
-
     return (
         <div className="textbox flame-controls">
             {customRoot ? (
@@ -51,17 +46,11 @@ export default function FlameControls({
                         value={selectedThread ? threadKey(selectedThread) : ''}
                         onChange={e => setSelectedThread(e.target.value)}
                     >
-                        {threads.map((thread, i) => {
-                            const id = threadKey(thread);
-                            const pct = total
-                                ? (timeSelector.getTime(thread) / total) * 100
-                                : 0;
-                            return (
-                                <option key={i} value={id}>
-                                    {threadName(thread)} ({pct.toFixed(1)}%)
-                                </option>
-                            );
-                        })}
+                        {threads.map((thread, i) => (
+                            <option key={i} value={threadKey(thread)}>
+                                {threadName(thread)}
+                            </option>
+                        ))}
                     </select>
                 </>
             ) : (

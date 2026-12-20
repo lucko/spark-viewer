@@ -164,14 +164,11 @@ export default function Sampler({
     const controlsRef = useRef<HTMLDivElement>(null);
     const controlsHeight = useElementHeight(controlsRef);
 
-    // Threads available to the flame graph, busiest first
-    const getTime = timeSelector.getTime;
+    // Threads available to the flame graph, in the same (alphabetical) order
+    // as the call tree. The first is selected by default
     const flameThreads = useMemo(
-        () =>
-            data.threads
-                .map(thread => new BasicVirtualNode(data, thread))
-                .sort((a, b) => getTime(b) - getTime(a)),
-        [data, getTime]
+        () => data.threads.map(thread => new BasicVirtualNode(data, thread)),
+        [data]
     );
     const flameThread =
         flameThreads.find(t => threadKey(t) === flameThreadKey) ??
@@ -296,7 +293,6 @@ export default function Sampler({
                             customRoot={flameRoot}
                             resetRoot={() => setFlameRoot(undefined)}
                             mappings={mappings.mappingsResolver}
-                            timeSelector={timeSelector}
                         />
                     }
                 />
