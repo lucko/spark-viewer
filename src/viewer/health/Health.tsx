@@ -1,3 +1,4 @@
+import Notice from '../common/components/Notice';
 import WidgetsAndMetadata from '../common/components/WidgetsAndMetadata';
 import { useAlwaysOpenMetadataToggle } from '../common/hooks/useMetadataToggle';
 import useSocketClient from '../common/hooks/useSocketClient';
@@ -39,6 +40,7 @@ export default function Health({
 
     return (
         <div>
+            <Notice />
             <Controls
                 metadata={metadata}
                 exportCallback={exportCallback}

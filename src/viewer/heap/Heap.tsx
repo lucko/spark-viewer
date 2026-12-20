@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import styles from '../../style/heap.module.scss';
+import Notice from '../common/components/Notice';
 import WidgetsAndMetadata from '../common/components/WidgetsAndMetadata';
 import useMetadataToggle from '../common/hooks/useMetadataToggle';
 import { ExportCallback } from '../common/logic/export';
@@ -20,6 +21,7 @@ export default function Heap({ data, metadata, exportCallback }: HeapProps) {
 
     return (
         <div className={styles.heap}>
+            <Notice />
             <Controls
                 metadata={metadata}
                 metadataToggle={metadataToggle}

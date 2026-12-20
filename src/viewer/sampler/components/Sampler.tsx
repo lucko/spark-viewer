@@ -4,6 +4,7 @@ import { Item, ItemParams, Menu } from 'react-contexify';
 import 'react-contexify/dist/ReactContexify.css';
 import { Tooltip } from 'react-tooltip';
 import styles from '../../../style/sampler.module.scss';
+import Notice from '../../common/components/Notice';
 import VersionWarning from '../../common/components/VersionWarning';
 import WidgetsAndMetadata from '../../common/components/WidgetsAndMetadata';
 import useMetadataToggle from '../../common/hooks/useMetadataToggle';
@@ -156,6 +157,7 @@ export default function Sampler({
 
     return (
         <div className={styles.sampler}>
+            <Notice />
             <Controls
                 data={data}
                 metadata={metadata}
