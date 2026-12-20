@@ -160,12 +160,13 @@ function regionsByEntityCount(worlds: WorldStatistics_World[]): Region[] {
         .sort((a, b) => b.totalEntities - a.totalEntities);
 }
 
-// Keyed by world and lowest chunk coordinates, so the selection follows the
-// same region when live data re-sorts the list.
+// Keyed by world and its lowest chunk (a chunk only belongs to one region), so
+// the selection follows the same region when live data re-sorts the list.
 function regionKey(world: string, chunks: WorldStatistics_Chunk[]) {
-    const minX = Math.min(...chunks.map(chunk => chunk.x));
-    const minZ = Math.min(...chunks.map(chunk => chunk.z));
-    return `${world}@${minX},${minZ}`;
+    const { x, z } = chunks.reduce((min, chunk) =>
+        chunk.x < min.x || (chunk.x === min.x && chunk.z < min.z) ? chunk : min
+    );
+    return `${world}@${x},${z}`;
 }
 
 function combineEntityCounts(chunks: WorldStatistics_Chunk[]) {

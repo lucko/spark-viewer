@@ -1,7 +1,6 @@
 $md-label: 13px;
 $md-small: 14px;
 $md-body: 16px;
-$md-headline: 26px;
 
 .metadata {
     :global {
@@ -74,29 +73,11 @@ $md-headline: 26px;
                 color: var(--text-white);
             }
 
-            .md-cards {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-                gap: 10px;
-            }
-
             .md-card {
                 background-color: var(--bg-tertiary);
                 border-radius: 5px;
                 padding: 10px 14px;
                 min-width: 0;
-            }
-
-            .md-stat {
-                .md-stat-label {
-                    font-size: $md-label;
-                    color: var(--text-muted);
-                }
-
-                .md-stat-value {
-                    font-size: $md-headline;
-                    color: var(--text-white);
-                }
             }
 
             .usage-bar {
@@ -734,9 +715,9 @@ $md-headline: 26px;
                     margin-bottom: 8px;
                 }
 
-                // ~10 rows visible, the header stays put while scrolling
+                // ~5 rows visible, the header stays put while scrolling
                 .md-scroll {
-                    max-height: 330px;
+                    max-height: 175px;
                     overflow-y: auto;
 
                     thead th {
@@ -747,14 +728,48 @@ $md-headline: 26px;
                     }
                 }
 
+                .worlds-table td.key {
+                    max-width: 0;
+                    width: 100%;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+
                 .md-empty {
                     margin: 8px 10px;
                     font-size: $md-small;
                 }
 
-                .entity-grid .ranked-counts {
-                    columns: 220px;
-                    column-gap: 40px;
+                .world-overview {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 10px;
+                    margin-bottom: 20px;
+
+                    section {
+                        display: flex;
+                        flex-direction: column;
+                        min-width: 0;
+                    }
+
+                    .md-card {
+                        flex: 1;
+                    }
+
+                    @media (max-width: 800px) {
+                        grid-template-columns: 1fr;
+                    }
+                }
+
+                .entity-grid {
+                    display: grid;
+                    align-content: center;
+
+                    .ranked-counts {
+                        columns: 220px 2;
+                        column-gap: 40px;
+                    }
                 }
 
                 .ranked-counts {

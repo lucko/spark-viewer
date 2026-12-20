@@ -15,23 +15,24 @@ export default function WorldStatistics({
     worldStatistics: { worlds, totalEntities, entityCounts },
 }: WorldStatisticsProps) {
     const rows = useMemo(() => worldRows(worlds), [worlds]);
-    const totalChunks = rows.reduce((total, row) => total + row.chunks, 0);
     const hasRegions = worlds.some(world => world.regions.length);
 
     return (
         <div className="md-tab world-stats">
-            <section className="md-cards">
-                <Stat label="Total Entities" value={totalEntities} />
-                <Stat label="Total Chunks" value={totalChunks} />
-                <Stat label="Worlds" value={rows.length} />
-            </section>
-            <WorldsSection rows={rows} />
-            <section>
-                <h3 className="md-section-title">Top Entity Types</h3>
-                <div className="md-card entity-grid">
-                    <EntityCountsList entityCounts={entityCounts} />
-                </div>
-            </section>
+            <div className="world-overview">
+                <WorldsSection rows={rows} />
+                <section>
+                    <h3 className="md-section-title">
+                        Entities{' '}
+                        <span className="md-muted">
+                            ({totalEntities.toLocaleString()})
+                        </span>
+                    </h3>
+                    <div className="md-card entity-grid">
+                        <EntityCountsList entityCounts={entityCounts} />
+                    </div>
+                </section>
+            </div>
             {hasRegions && (
                 <section>
                     <h3 className="md-section-title">
@@ -46,13 +47,6 @@ export default function WorldStatistics({
         </div>
     );
 }
-
-const Stat = ({ label, value }: { label: string; value: number }) => (
-    <div className="md-card md-stat">
-        <div className="md-stat-label">{label}</div>
-        <div className="md-stat-value">{value.toLocaleString()}</div>
-    </div>
-);
 
 const WorldsSection = ({ rows }: { rows: WorldRow[] }) => {
     const [search, setSearch] = useState('');
@@ -100,7 +94,9 @@ const WorldsTable = ({ rows }: { rows: WorldRow[] }) => (
         <tbody>
             {rows.map(({ name, entities, chunks }) => (
                 <tr key={name}>
-                    <td className="key">{name}</td>
+                    <td className="key" title={name}>
+                        {name}
+                    </td>
                     <td className="num">{entities.toLocaleString()}</td>
                     <td className="num">{chunks.toLocaleString()}</td>
                 </tr>
@@ -110,7 +106,7 @@ const WorldsTable = ({ rows }: { rows: WorldRow[] }) => (
 );
 
 // show a filter box once the list is long enough to scroll
-const MIN_WORLDS_FOR_FILTER = 10;
+const MIN_WORLDS_FOR_FILTER = 5;
 
 interface WorldRow {
     name: string;
