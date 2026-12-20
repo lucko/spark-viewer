@@ -44,7 +44,7 @@ const HeapSection = ({
 }) => (
     <section>
         <h3 className="md-section-title">Heap</h3>
-        {heap && <UsageCard name="Total heap" usage={heap} wide />}
+        {heap && <UsageCard name="Total Heap" usage={heap} wide />}
         {pools.length > 0 && (
             <div className="memory-pools">
                 {pools.map(pool => (
@@ -62,9 +62,9 @@ const HeapSection = ({
 
 const NonHeapSection = ({ nonHeap }: { nonHeap: MemoryUsage }) => (
     <section>
-        <h3 className="md-section-title">Non-heap</h3>
+        <h3 className="md-section-title">Non-Heap</h3>
         <UsageCard
-            name="Total non-heap"
+            name="Total Non-Heap"
             usage={nonHeap}
             description="Metaspace, code cache and other memory managed by the JVM outside the heap."
             wide
@@ -78,7 +78,7 @@ const GarbageCollectorsSection = ({
     collectors: [string, PlatformStatistics_Gc][];
 }) => (
     <section>
-        <h3 className="md-section-title">Garbage collectors</h3>
+        <h3 className="md-section-title">Garbage Collectors</h3>
         <div className="md-card">
             <table className="md-table">
                 <thead>

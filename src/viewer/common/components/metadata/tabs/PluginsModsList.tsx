@@ -109,7 +109,7 @@ const EntrySection = <T extends Entry>({
         <section>
             <div className="plugins-section-header">
                 <h3>
-                    {title} <span>{visible.length}</span>
+                    {title} <span className="md-muted">({visible.length})</span>
                 </h3>
                 {hasBuiltIn && !isSearching && (
                     <button onClick={toggleShowBuiltIn}>
@@ -141,7 +141,7 @@ const PluginMod = ({
                     {version.startsWith('v') ? version : `v${version}`}
                 </span>
             )}
-            {builtIn && <span className="tag">built-in</span>}
+            {builtIn && <span className="darker">(built-in)</span>}
         </div>
         {author && <Authors author={author} />}
         {description && <div className="entry-description">{description}</div>}
@@ -157,8 +157,8 @@ const DataPack = ({
     <>
         <div className="entry-title">
             <span className="title">{name}</span>
-            {source && <span className="darker">{source}</span>}
-            {builtIn && <span className="tag">built-in</span>}
+            {source && <span className="darker">({source})</span>}
+            {builtIn && <span className="darker">(built-in)</span>}
         </div>
         {description && <div className="entry-description">{description}</div>}
     </>

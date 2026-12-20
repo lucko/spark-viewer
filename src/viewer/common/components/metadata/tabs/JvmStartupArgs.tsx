@@ -90,7 +90,7 @@ const GroupedDisplay = ({ groups }: { groups: FlagGroup[] }) => (
 const FlagGroupSection = ({ type: { title, Display }, flags }: FlagGroup) => (
     <section>
         <h3>
-            {title} <span>{flags.length}</span>
+            {title} <span className="md-muted">({flags.length})</span>
         </h3>
         <Display flags={flags} />
     </section>

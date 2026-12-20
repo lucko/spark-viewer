@@ -79,7 +79,7 @@ export function ConfigurationBrowser({
                 <MetadataSearch
                     value={search}
                     onChange={setSearch}
-                    placeholder="Search keys and values…"
+                    placeholder="Search keys and values..."
                 />
                 <div className="md-segmented">
                     <button onClick={() => requestExpand(true)}>
@@ -172,7 +172,7 @@ function FolderSection({ folder, control }: FolderSectionProps) {
         <section className="config-folder">
             <h3 className="md-section-title">
                 <Highlight text={name} query={query} />
-                <span className="md-count">{plural(files.length, 'file')}</span>
+                <span className="md-muted">({plural(files.length, 'file')})</span>
             </h3>
             <ConfigSections
                 files={files.filter(([, value]) => !isEmptyConfig(value))}
@@ -229,7 +229,7 @@ function ConfigSection({ name, value, query }: BranchProps) {
                     <Highlight text={name} query={query.query} />
                 </span>
                 <span className="md-muted">
-                    {plural(settingKeys(value).length, 'key')}
+                    ({plural(settingKeys(value).length, 'key')})
                 </span>
             </button>
             {isOpen && <ConfigurationObject data={value} query={childQuery} />}

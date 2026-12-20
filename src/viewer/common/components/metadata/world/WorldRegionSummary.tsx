@@ -90,7 +90,7 @@ const RegionList = ({
                         <span className="region-world">{region.world}</span>
                         <span className="region-stats">
                             {region.totalEntities.toLocaleString()}{' '}
-                            <span className="md-muted">entities</span> ·{' '}
+                            <span className="md-muted">entities</span>,{' '}
                             {region.chunks.length}{' '}
                             <span className="md-muted">chunks</span>
                         </span>
@@ -132,7 +132,7 @@ const DetailsHeading = ({
 }) => (
     <h4>
         <span>
-            {title} <span className="md-muted">{count}</span>
+            {title} <span className="md-muted">({count})</span>
         </span>
     </h4>
 );

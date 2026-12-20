@@ -17,7 +17,7 @@ export default function SearchBar({
         <input
             className="searchbar"
             type="text"
-            placeholder="Search types…"
+            placeholder="Search types..."
             aria-label="Search types"
             value={searchQuery}
             onChange={onQueryChanged}

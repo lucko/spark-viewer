@@ -35,7 +35,7 @@ export default function NetworkStatistics({
     return (
         <div className="md-tab network">
             <p className="md-intro">
-                Measured for the whole machine, so it includes traffic from
+                Measured for the whole machine, so also includes traffic from
                 other processes.
             </p>
             {active.map(([name, data]) => (
@@ -80,9 +80,9 @@ const NetworkInterface = ({
             <thead>
                 <tr>
                     <th className="net-interface">
-                        {name}
+                        <b>{name}</b>
                         {isLoopback(name) && (
-                            <span className="md-count">loopback</span>
+                            <span className="md-muted"> (loopback)</span>
                         )}
                     </th>
                     <th className="num">Min</th>

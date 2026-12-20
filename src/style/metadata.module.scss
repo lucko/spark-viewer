@@ -1,8 +1,7 @@
-// Type scale for the metadata tabs: use only these sizes.
-$md-label: 13px; // uppercase section titles, table headers, stat labels, tags
-$md-small: 14px; // card titles, intros, figures in cards, chips, buttons, inputs
-$md-body: 16px; // primary data: table cells, values, lists
-$md-headline: 26px; // headline numbers (World summary)
+$md-label: 13px;
+$md-small: 14px;
+$md-body: 16px;
+$md-headline: 26px;
 
 .metadata {
     :global {
@@ -54,7 +53,6 @@ $md-headline: 26px; // headline numbers (World summary)
 
             .md-tab {
                 font-size: $md-body;
-                letter-spacing: normal;
                 padding: 0 5px;
 
                 > section {
@@ -62,23 +60,18 @@ $md-headline: 26px; // headline numbers (World summary)
                 }
             }
 
-            .md-section-title {
+            .md-section-title,
+            .info-card h3,
+            .jvm-flags h3,
+            .plugins-section-header h3 {
                 display: flex;
+                flex-wrap: wrap;
                 align-items: center;
-                gap: 12px;
+                gap: 0 10px;
                 margin: 0 0 8px 0;
-                font-size: $md-label;
+                font-size: $md-body;
                 font-weight: normal;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-                color: var(--text-muted);
-
-                .md-count {
-                    background-color: var(--bg-tertiary);
-                    border-radius: 3px;
-                    padding: 0 5px;
-                    letter-spacing: normal;
-                }
+                color: var(--text-white);
             }
 
             .md-cards {
@@ -97,8 +90,6 @@ $md-headline: 26px; // headline numbers (World summary)
             .md-stat {
                 .md-stat-label {
                     font-size: $md-label;
-                    text-transform: uppercase;
-                    letter-spacing: 1px;
                     color: var(--text-muted);
                 }
 
@@ -108,7 +99,6 @@ $md-headline: 26px; // headline numbers (World summary)
                 }
             }
 
-            // horizontal usage bar (memory tab, platform system card)
             .usage-bar {
                 height: 10px;
                 border-radius: 3px;
@@ -140,8 +130,6 @@ $md-headline: 26px; // headline numbers (World summary)
                     text-align: left;
                     font-weight: normal;
                     font-size: $md-label;
-                    text-transform: uppercase;
-                    letter-spacing: 1px;
                     color: var(--text-muted);
                     padding: 4px 10px;
                 }
@@ -222,7 +210,6 @@ $md-headline: 26px; // headline numbers (World summary)
                 color: var(--text-muted);
             }
 
-            // joined buttons, the same height as the .md-search box
             .md-segmented {
                 display: flex;
                 flex-shrink: 0;
@@ -282,46 +269,10 @@ $md-headline: 26px; // headline numbers (World summary)
                 color: var(--text-muted);
             }
 
-            // the one-line explanation at the top of a tab
             .md-intro {
                 margin: 0 0 14px 0;
                 font-size: $md-small;
                 color: var(--text-muted);
-            }
-
-            .platform-summary {
-                margin-bottom: 10px;
-                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-
-                // icon on the left, label + value on the right
-                .md-stat {
-                    display: flex;
-                    align-items: center;
-                    gap: 14px;
-                }
-
-                // fixed width so the labels line up across the cards
-                .platform-stat-icon {
-                    flex: 0 0 auto;
-                    display: flex;
-                    justify-content: center;
-                    width: 22px;
-                    padding: 0 4px;
-                    color: var(--text-muted);
-
-                    svg {
-                        width: 20px;
-                        height: 20px;
-                    }
-                }
-
-                .platform-stat-text {
-                    min-width: 0;
-                }
-
-                .md-stat-value {
-                    overflow-wrap: anywhere;
-                }
             }
 
             .platform-cards {
@@ -329,27 +280,14 @@ $md-headline: 26px; // headline numbers (World summary)
                 grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
                 gap: 10px;
                 font-size: $md-body;
-                letter-spacing: normal;
 
                 .info-card {
                     background-color: var(--bg-tertiary);
                     border-radius: 5px;
                     padding: 10px 14px;
 
-                    h3 {
-                        display: flex;
-                        align-items: center;
-                        gap: 8px;
-                        margin: 0 0 8px 0;
-                        font-size: $md-label;
-                        font-weight: normal;
-                        text-transform: uppercase;
-                        letter-spacing: 1px;
-                        color: var(--text-muted);
-
-                        svg {
-                            width: 13px;
-                        }
+                    h3 svg {
+                        width: 13px;
                     }
 
                     .platform-user {
@@ -381,7 +319,6 @@ $md-headline: 26px; // headline numbers (World summary)
                         overflow-wrap: anywhere;
                     }
 
-                    // used / total, with a thin bar underneath
                     .platform-usage {
                         display: flex;
                         flex-direction: column;
@@ -393,7 +330,6 @@ $md-headline: 26px; // headline numbers (World summary)
 
             .jvm-flags {
                 font-size: $md-body;
-                letter-spacing: normal;
                 padding: 0 5px;
 
                 .jvm-flags-header {
@@ -424,7 +360,6 @@ $md-headline: 26px; // headline numbers (World summary)
                     }
                 }
 
-                // two balanced columns when there's room
                 .jvm-flag-groups {
                     columns: 2 480px;
                     column-gap: 40px;
@@ -437,29 +372,13 @@ $md-headline: 26px; // headline numbers (World summary)
                 }
 
                 h3 {
+                    margin-bottom: 6px;
                     break-after: avoid;
                 }
 
                 li,
                 tr {
                     break-inside: avoid;
-                }
-
-                h3 {
-                    margin: 0 0 6px 0;
-                    font-size: $md-label;
-                    font-weight: normal;
-                    text-transform: uppercase;
-                    letter-spacing: 1px;
-                    color: var(--text-muted);
-
-                    span {
-                        color: var(--text-muted);
-                        background-color: var(--bg-tertiary);
-                        border-radius: 3px;
-                        padding: 0 5px;
-                        margin-left: 4px;
-                    }
                 }
 
                 ul {
@@ -511,7 +430,6 @@ $md-headline: 26px; // headline numbers (World summary)
                     font-size: $md-label;
                 }
 
-                // pools stretch to fill the row
                 .memory-pools {
                     display: grid;
                     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -571,7 +489,6 @@ $md-headline: 26px; // headline numbers (World summary)
                             opacity: 0.3;
                         }
 
-                        // the empty track of the bar
                         &.max {
                             background-color: var(--border-color);
                             box-shadow: inset 0 0 0 1px var(--border-light);
@@ -584,7 +501,6 @@ $md-headline: 26px; // headline numbers (World summary)
                     }
                 }
 
-                // label above a full-width thin bar: can't overflow the card
                 .memory-after-gc {
                     display: flex;
                     flex-direction: column;
@@ -621,8 +537,6 @@ $md-headline: 26px; // headline numbers (World summary)
                     margin: 18px 0 0 0;
 
                     .md-section-title {
-                        // file and folder names are case-sensitive
-                        text-transform: none;
                         margin-bottom: 0;
                     }
                 }
@@ -700,7 +614,6 @@ $md-headline: 26px; // headline numbers (World summary)
 
             .plugins-mods-list {
                 font-size: $md-body;
-                letter-spacing: normal;
                 padding: 0 5px;
 
                 .plugins-search {
@@ -748,18 +661,6 @@ $md-headline: 26px; // headline numbers (World summary)
 
                     h3 {
                         margin: 0;
-                        font-size: $md-label;
-                        font-weight: normal;
-                        text-transform: uppercase;
-                        letter-spacing: 1px;
-                        color: var(--text-muted);
-
-                        span {
-                            background-color: var(--bg-tertiary);
-                            border-radius: 3px;
-                            padding: 0 5px;
-                            margin-left: 4px;
-                        }
                     }
 
                     button {
@@ -823,14 +724,6 @@ $md-headline: 26px; // headline numbers (World summary)
                     color: var(--text-white);
                 }
 
-                .tag {
-                    font-size: $md-label;
-                    color: var(--text-muted);
-                    border: 1px solid var(--border-light);
-                    border-radius: 3px;
-                    padding: 0 4px;
-                }
-
                 .plugins-empty {
                     color: var(--text-muted);
                 }
@@ -859,23 +752,12 @@ $md-headline: 26px; // headline numbers (World summary)
                     font-size: $md-small;
                 }
 
-                .region-hint {
-                    text-transform: none;
-                    letter-spacing: normal;
-                }
-
-                // ranked top-to-bottom, then into the next column, so the
-                // order reads like a list rather than across the page
                 .entity-grid .ranked-counts {
                     columns: 220px;
                     column-gap: 40px;
                 }
 
-                // rank, name, count, and a bar for the share of the top entry
-                // (entity + chunk lists)
                 .ranked-counts {
-                    // the count column has a minimum width so every row's bar
-                    // ends at the same point and the counts line up
                     --count-width: 6ch;
 
                     list-style: none;
@@ -885,7 +767,7 @@ $md-headline: 26px; // headline numbers (World summary)
                     li {
                         display: grid;
                         grid-template-columns:
-                            1.6em minmax(0, 1fr)
+                            2.5em minmax(0, 1fr)
                             minmax(var(--count-width), max-content);
                         column-gap: 10px;
                         row-gap: 5px;
@@ -897,7 +779,6 @@ $md-headline: 26px; // headline numbers (World summary)
                     .count-rank {
                         color: var(--text-muted);
                         text-align: right;
-                        font-variant-numeric: tabular-nums;
                     }
 
                     .count-name {
@@ -914,7 +795,6 @@ $md-headline: 26px; // headline numbers (World summary)
                             padding-right: 22px; // 16px icon + 6px margin
                         }
 
-                        // chunk coordinates: "x 123  z 456"
                         > .coord + .coord {
                             margin-left: 10px;
                         }
@@ -923,10 +803,8 @@ $md-headline: 26px; // headline numbers (World summary)
                     .count-value {
                         color: var(--text-white);
                         text-align: right;
-                        font-variant-numeric: tabular-nums;
                     }
 
-                    // under the name only, so it doesn't run into the count
                     .count-bar {
                         grid-column: 2;
                         height: 3px;
@@ -938,25 +816,21 @@ $md-headline: 26px; // headline numbers (World summary)
                             display: block;
                             min-width: 2px;
                             height: 100%;
-                            // same neutral fill as the non-heap memory bar
                             background-color: var(--text-secondary);
                         }
                     }
                 }
 
-                // room for "1,234 entities"
                 .chunk-counts {
                     --count-width: 14ch;
                 }
 
-                // lines up with the names, past the rank column
                 .count-more {
-                    margin: 6px 0 0 calc(1.6em + 10px);
+                    margin: 6px 0 0 calc(2.5em + 10px);
                     font-size: $md-small;
                     color: var(--text-muted);
                 }
 
-                // pick a region on the left, see its details on the right
                 .region-view {
                     display: grid;
                     grid-template-columns: minmax(300px, 380px) 1fr;
@@ -1040,7 +914,6 @@ $md-headline: 26px; // headline numbers (World summary)
                 }
 
                 .network-table {
-                    font-variant-numeric: tabular-nums;
                     // same column positions in every interface card
                     table-layout: fixed;
 
@@ -1048,22 +921,9 @@ $md-headline: 26px; // headline numbers (World summary)
                         width: 32%;
                     }
 
-                    // the interface name heads the label column, at data size
-                    // and in its original (case-sensitive) form
                     th.net-interface {
                         font-size: $md-body;
-                        text-transform: none;
-                        letter-spacing: normal;
                         color: var(--text-white);
-
-                        .md-count {
-                            margin-left: 10px;
-                            padding: 0 5px;
-                            border: 1px solid var(--border-light);
-                            border-radius: 3px;
-                            font-size: $md-label;
-                            color: var(--text-muted);
-                        }
                     }
 
                     // emphasis follows magnitude (see networkLevel)

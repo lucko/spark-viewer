@@ -17,7 +17,7 @@ export default function ChunkCountsList({ chunks }: ChunkCountsListProps) {
             <ol className="ranked-counts chunk-counts">
                 {chunksToDisplay.map((chunk, i) => (
                     <li key={`${chunk.x},${chunk.z}`}>
-                        <span className="count-rank">{i + 1}</span>
+                        <span className="count-rank">#{i + 1}</span>
                         <span
                             className="count-name"
                             data-tooltip-id="chunk-tp-tooltip"

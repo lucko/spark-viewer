@@ -26,16 +26,16 @@ export default function GameRules({ gameRules }: GameRulesProps) {
             <MetadataSearch
                 value={search}
                 onChange={setSearch}
-                placeholder="Filter game rules…"
+                placeholder="Filter game rules..."
             />
 
             <section>
                 <h3 className="md-section-title">
                     Overridden game rules{' '}
-                    <span className="md-count">
-                        {query
+                    <span className="md-muted">
+                        ({query
                             ? `${visibleOverridden.length} of ${overridden.length}`
-                            : overridden.length}
+                            : overridden.length})
                     </span>
                 </h3>
                 {overridden.length === 0 ? (
@@ -96,10 +96,10 @@ export default function GameRules({ gameRules }: GameRulesProps) {
             <section>
                 <h3 className="md-section-title">
                     All defaults{' '}
-                    <span className="md-count">
-                        {query
+                    <span className="md-muted">
+                        ({query
                             ? `${visibleDefaults.length} of ${gameRules.length}`
-                            : gameRules.length}
+                            : gameRules.length})
                     </span>
                     <button
                         className="md-button"

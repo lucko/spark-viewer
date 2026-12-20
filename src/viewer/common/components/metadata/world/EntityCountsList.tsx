@@ -8,7 +8,7 @@ export interface EntityCountsListProps {
     entityCounts: Record<string, number>;
 }
 
-const MAX_ENTITY_TYPES = 15;
+const MAX_ENTITY_TYPES = 10;
 
 export default function EntityCountsList({
     entityCounts,
@@ -23,7 +23,7 @@ export default function EntityCountsList({
                 const name = id.replace(/^minecraft:/, '');
                 return (
                     <li key={name}>
-                        <span className="count-rank">{i + 1}</span>
+                        <span className="count-rank">#{i + 1}</span>
                         <span className="count-name">
                             <Suspense fallback={null}>
                                 <MinecraftIcon name={name} />

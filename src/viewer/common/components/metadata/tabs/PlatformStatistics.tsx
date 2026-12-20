@@ -1,12 +1,8 @@
 import {
-    faClock,
     faCoffee,
-    faCube,
-    faGamepad,
     faMicrochip,
     faServer,
     faStopwatch,
-    faUsers,
     IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -46,36 +42,9 @@ export default function PlatformStatistics({
     onlineMode,
 }: PlatformStatisticsProps) {
     const { platform, platformStatistics, systemStatistics } = metadata;
-    const isApplication = platformType === 'application';
-
-    const stats: Stat[] = [
-        {
-            label: isApplication ? 'Application' : 'Platform',
-            value: platform?.brand || platform?.name,
-            icon: faCube,
-        },
-        {
-            label: 'Minecraft',
-            value: platform?.minecraftVersion,
-            icon: faGamepad,
-        },
-        {
-            label: 'Players',
-            value: ifPositive(
-                platformStatistics?.playerCount
-            )?.toLocaleString(),
-            icon: faUsers,
-        },
-        {
-            label: 'Uptime',
-            value: formatPositiveDuration(serverUptime(metadata)),
-            icon: faClock,
-        },
-    ];
 
     return (
         <div className="platform">
-            <SummaryStrip stats={stats} />
             <div className="platform-cards">
                 <ServerCard
                     metadata={metadata}
@@ -101,39 +70,12 @@ export default function PlatformStatistics({
     );
 }
 
-interface Stat {
-    label: string;
-    value?: ReactNode;
-    icon: IconDefinition;
-}
-
-const SummaryStrip = ({ stats }: { stats: Stat[] }) => {
-    const visible = stats.filter(({ value }) => value);
-    if (!visible.length) {
-        return null;
-    }
-    return (
-        <div className="md-cards platform-summary">
-            {visible.map(({ label, value, icon }) => (
-                <div key={label} className="md-card md-stat">
-                    <div className="platform-stat-icon">
-                        <FontAwesomeIcon icon={icon} />
-                    </div>
-                    <div className="platform-stat-text">
-                        <div className="md-stat-label">{label}</div>
-                        <div className="md-stat-value">{value}</div>
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-};
-
 const ServerCard = ({
-    metadata: { platform, platformStatistics, sources },
+    metadata,
     platformType,
     onlineMode,
 }: PlatformStatisticsProps) => {
+    const { platform, platformStatistics, sources } = metadata;
     const isApplication = platformType === 'application';
     const worlds = platformStatistics?.world?.worlds ?? [];
     const chunkCount = worlds
@@ -145,6 +87,21 @@ const ServerCard = ({
             title={isApplication ? 'Application' : capitalize(platformType)}
             icon={faServer}
             rows={[
+                {
+                    label: isApplication ? 'Application' : 'Platform',
+                    value: platform?.brand || platform?.name,
+                },
+                { label: 'Minecraft', value: platform?.minecraftVersion },
+                {
+                    label: 'Players',
+                    value: ifPositive(
+                        platformStatistics?.playerCount
+                    )?.toLocaleString(),
+                },
+                {
+                    label: 'Uptime',
+                    value: formatPositiveDuration(serverUptime(metadata)),
+                },
                 {
                     label: isApplication ? 'spark version' : 'Version',
                     value: platform?.version,
@@ -247,7 +204,7 @@ const JavaCard = ({
                         java &&
                         [java.vendor, java.vendorVersion]
                             .filter(isKnown)
-                            .join(' · '),
+                            .join(', '),
                 },
                 { label: 'JVM', value: jvm?.name },
                 { label: 'GC', value: detectGc(gcNames) },
@@ -332,7 +289,7 @@ const ProfileCard = ({ metadata }: { metadata: SamplerMetadata }) => {
                 },
                 {
                     label: 'Tick threshold',
-                    value: tickThreshold && `≥ ${tickThreshold}ms`,
+                    value: tickThreshold && `>= ${tickThreshold}ms`,
                 },
                 {
                     label: 'Ticks',

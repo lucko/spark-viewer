@@ -21,13 +21,13 @@ export default function WorldStatistics({
     return (
         <div className="md-tab world-stats">
             <section className="md-cards">
-                <Stat label="Entities" value={totalEntities} />
-                <Stat label="Chunks" value={totalChunks} />
+                <Stat label="Total Entities" value={totalEntities} />
+                <Stat label="Total Chunks" value={totalChunks} />
                 <Stat label="Worlds" value={rows.length} />
             </section>
             <WorldsSection rows={rows} />
             <section>
-                <h3 className="md-section-title">Top entity types</h3>
+                <h3 className="md-section-title">Top Entity Types</h3>
                 <div className="md-card entity-grid">
                     <EntityCountsList entityCounts={entityCounts} />
                 </div>
@@ -35,9 +35,9 @@ export default function WorldStatistics({
             {hasRegions && (
                 <section>
                     <h3 className="md-section-title">
-                        Busiest regions
-                        <span className="md-muted region-hint">
-                            regions sorted by entity count
+                        Busiest Regions
+                        <span className="md-muted">
+                            (regions sorted by entity count)
                         </span>
                     </h3>
                     <WorldRegionSummary worlds={worlds} />
@@ -64,14 +64,14 @@ const WorldsSection = ({ rows }: { rows: WorldRow[] }) => {
     return (
         <section>
             <h3 className="md-section-title">
-                Worlds <span className="md-count">{rows.length}</span>
+                Worlds <span className="md-muted">({rows.length})</span>
             </h3>
             <div className="md-card worlds-card">
                 {rows.length > MIN_WORLDS_FOR_FILTER && (
                     <MetadataSearch
                         value={search}
                         onChange={setSearch}
-                        placeholder="Filter worlds…"
+                        placeholder="Filter worlds..."
                         status={query && `${filtered.length} of ${rows.length}`}
                     />
                 )}
