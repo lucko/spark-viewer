@@ -1,53 +1,154 @@
-import { useEffect, useState } from 'react';
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
+import {
+    faChevronDown,
+    faChevronRight,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { ReactNode, useState } from 'react';
 import styles from '../../../style/metadata.module.scss';
 import { SparkMetadata } from '../../proto/guards';
+import { sectionElementId, ViewerSections } from '../hooks/useViewerSections';
 import MetadataDetail from './metadata/MetadataDetail';
 import Metrics from './metrics/Metrics';
-import { ViewerTabId } from './ViewerTabs';
+import TimeRangeSelect from './metrics/TimeRangeSelect';
+import { ViewerTab } from './ViewerTabs';
+import WidgetStrip from './WidgetStrip';
 
 export interface ViewerTabContentProps {
-    tab: ViewerTabId;
+    tabs: ViewerTab[];
+    sections: ViewerSections;
     metadata: SparkMetadata;
 }
 
 /**
- * Renders the content for the shared "Metrics" and "Metadata" tabs.
- * The "main" tab is rendered by each viewer itself.
- *
- * Each tab is mounted the first time it is opened and then kept mounted
- * (hidden when inactive), so state such as the selected metadata sub-tab,
- * search text and time range survives switching tabs.
+ * Renders the shared "Stats", "Metadata" and "Metrics" sections, each of
+ * which can be collapsed. The "main" section is rendered by each viewer itself.
  */
 export default function ViewerTabContent({
-    tab,
+    tabs,
+    sections,
     metadata,
 }: ViewerTabContentProps) {
-    const [visited, setVisited] = useState<Set<ViewerTabId>>(
-        () => new Set([tab])
-    );
-
-    useEffect(() => {
-        setVisited(prev => (prev.has(tab) ? prev : new Set(prev).add(tab)));
-    }, [tab]);
-
-    const isVisited = (id: ViewerTabId) => visited.has(id) || tab === id;
-    const display = (id: ViewerTabId) => (tab === id ? undefined : 'none');
+    const tab = (id: string) => tabs.find(t => t.id === id);
+    const statsTab = tab('stats');
+    const metadataTab = tab('metadata');
+    const metricsTab = tab('metrics');
+    const [timeRange, setTimeRange] = useState<number>(15);
 
     return (
         <>
-            {!!metadata.metrics && isVisited('metrics') && (
-                <div style={{ display: display('metrics') }}>
-                    <Metrics metrics={metadata.metrics} />
-                </div>
+            {statsTab && (
+                <ViewerTabSection tab={statsTab} sections={sections}>
+                    <WidgetStrip metadata={metadata} />
+                </ViewerTabSection>
             )}
-            {!!metadata.platform && isVisited('metadata') && (
-                <div
-                    className={styles.metadata}
-                    style={{ display: display('metadata') }}
+            {!!metadata.platform && metadataTab && (
+                <ViewerTabSection tab={metadataTab} sections={sections}>
+                    <div className={styles.metadata}>
+                        <MetadataDetail metadata={metadata} />
+                    </div>
+                </ViewerTabSection>
+            )}
+            {!!metadata.metrics && metricsTab && (
+                <ViewerTabSection
+                    tab={metricsTab}
+                    sections={sections}
+                    actions={
+                        <TimeRangeSelect
+                            value={timeRange}
+                            onChange={setTimeRange}
+                        />
+                    }
                 >
-                    <MetadataDetail metadata={metadata} />
-                </div>
+                    <Metrics metrics={metadata.metrics} timeRange={timeRange} />
+                </ViewerTabSection>
             )}
         </>
+    );
+}
+
+export interface ViewerTabSectionProps {
+    tab: ViewerTab;
+    sections: ViewerSections;
+    actions?: ReactNode;
+    children: ReactNode;
+}
+
+/**
+ * A collapsible section for one of the viewer tabs.
+ */
+export function ViewerTabSection({
+    tab,
+    sections,
+    actions,
+    children,
+}: ViewerTabSectionProps) {
+    return (
+        <ViewerSection
+            id={tab.id}
+            label={tab.label}
+            icon={tab.icon}
+            open={sections.isOpen(tab.id)}
+            onToggle={() => sections.toggle(tab.id)}
+            actions={actions}
+        >
+            {children}
+        </ViewerSection>
+    );
+}
+
+export interface ViewerSectionProps {
+    id: string;
+    label: string;
+    icon: IconProp;
+    open: boolean;
+    onToggle: () => void;
+    /** extra controls shown at the end of the header bar while open */
+    actions?: ReactNode;
+    children: ReactNode;
+}
+
+/**
+ * A collapsible section. The content is mounted the first time it is opened
+ * and then kept mounted (hidden when collapsed), so state such as the
+ * selected metadata sub-tab and time range survives collapsing.
+ */
+export function ViewerSection({
+    id,
+    label,
+    icon,
+    open,
+    onToggle,
+    actions,
+    children,
+}: ViewerSectionProps) {
+    const [opened, setOpened] = useState(open);
+    if (open && !opened) {
+        setOpened(true);
+    }
+
+    return (
+        <div id={sectionElementId(id)} className="viewer-section">
+            <div className="viewer-section-bar">
+                <button
+                    className="viewer-section-header"
+                    aria-expanded={open}
+                    onClick={onToggle}
+                >
+                    <FontAwesomeIcon
+                        icon={open ? faChevronDown : faChevronRight}
+                        fixedWidth
+                    />
+                    <FontAwesomeIcon icon={icon} />
+                    <span>{label}</span>
+                </button>
+                {open && actions}
+            </div>
+            {opened && (
+                <div style={{ display: open ? undefined : 'none' }}>
+                    {children}
+                </div>
+            )}
+        </div>
     );
 }

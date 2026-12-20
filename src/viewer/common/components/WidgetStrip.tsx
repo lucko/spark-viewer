@@ -10,15 +10,11 @@ export interface WidgetStripProps {
 }
 
 /**
- * A compact, always visible row of the key widgets, with a button to expand
- * and show all of them.
+ * A compact row of the key widgets, with a button to expand and show all of
+ * them.
  */
 export default function WidgetStrip({ metadata }: WidgetStripProps) {
     const [showAll, , toggleShowAll] = useToggle('prefShowAllWidgets', false);
-
-    if (!metadata.platformStatistics) {
-        return null;
-    }
 
     return (
         <div className={styles.widgetStrip}>

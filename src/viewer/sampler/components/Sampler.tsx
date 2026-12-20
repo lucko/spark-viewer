@@ -14,12 +14,14 @@ import { Tooltip } from 'react-tooltip';
 import styles from '../../../style/sampler.module.scss';
 import Notice from '../../common/components/Notice';
 import VersionWarning from '../../common/components/VersionWarning';
-import ViewerTabContent from '../../common/components/ViewerTabContent';
-import { getViewerTabs, ViewerTabId } from '../../common/components/ViewerTabs';
-import WidgetStrip from '../../common/components/WidgetStrip';
+import ViewerTabContent, {
+    ViewerTabSection,
+} from '../../common/components/ViewerTabContent';
+import { getViewerTabs } from '../../common/components/ViewerTabs';
 import useElementHeight from '../../common/hooks/useElementHeight';
 import useSocketClient from '../../common/hooks/useSocketClient';
 import useToggle from '../../common/hooks/useToggle';
+import useViewerSections from '../../common/hooks/useViewerSections';
 import { ExportCallback } from '../../common/logic/export';
 import { SamplerMetadata } from '../../proto/spark_pb';
 import useHighlight from '../hooks/useHighlight';
@@ -150,13 +152,13 @@ export default function Sampler({
         setMetadata,
     });
 
-    // Tabs: Profiler (main) | Metrics | Metadata
+    // Sections: Metadata | Metrics | Profiler (main)
     const tabs = useMemo(
         () => getViewerTabs(metadata, { label: 'Profiler', icon: faStream }),
         [metadata]
     );
-    const [activeTab, setActiveTab] = useState<ViewerTabId>('main');
-    const onProfilerTab = activeTab === 'main';
+    const sections = useViewerSections(true);
+    const mainTab = tabs.find(tab => tab.id === 'main')!;
 
     // the profiler toolbar sticks directly below the (sticky) top bar
     const controlsRef = useRef<HTMLDivElement>(null);
@@ -175,10 +177,10 @@ export default function Sampler({
         flameThreads.find(t => threadKey(t) === flameThreadKey) ??
         flameThreads[0];
     const flameData = flameRoot ?? flameThread;
-    const showFlame = onProfilerTab && displayMode === 'flame';
+    const showFlame = displayMode === 'flame';
 
     // like the call tree, keep the flame graph mounted (but hidden) once it's
-    // been opened, so its zoom survives switching views/tabs
+    // been opened, so its zoom survives switching views
     const [flameOpened, setFlameOpened] = useState(false);
     if (showFlame && !flameOpened) {
         setFlameOpened(true);
@@ -247,8 +249,7 @@ export default function Sampler({
                 barRef={controlsRef}
                 metadata={metadata}
                 tabs={tabs}
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
+                sections={sections}
                 exportCallback={exportCallback}
                 socket={socket}
                 showSocketInfo={showSocketInfo}
@@ -261,22 +262,24 @@ export default function Sampler({
 
             {!supported && <VersionWarning />}
 
-            <WidgetStrip metadata={metadata} />
+            <ViewerTabContent
+                tabs={tabs}
+                sections={sections}
+                metadata={metadata}
+            />
 
-            <ViewerTabContent tab={activeTab} metadata={metadata} />
+            <ViewerTabSection tab={mainTab} sections={sections}>
+                {timeSelector.supported && (
+                    <Suspense fallback={null}>
+                        <RefineGraph
+                            show={showRefineGraph}
+                            setShow={setShowRefineGraph}
+                            timeSelector={timeSelector}
+                            windowStatistics={data.timeWindowStatistics}
+                        />
+                    </Suspense>
+                )}
 
-            {onProfilerTab && timeSelector.supported && (
-                <Suspense fallback={null}>
-                    <RefineGraph
-                        show={showRefineGraph}
-                        setShow={setShowRefineGraph}
-                        timeSelector={timeSelector}
-                        windowStatistics={data.timeWindowStatistics}
-                    />
-                </Suspense>
-            )}
-
-            {onProfilerTab && (
                 <ProfilerToolbar
                     metadata={metadata}
                     displayMode={displayMode}
@@ -299,86 +302,83 @@ export default function Sampler({
                         />
                     }
                 />
-            )}
 
-            {onProfilerTab && showSettings && (
-                <SettingsMenu
-                    mappingsMetadata={mappings.mappingsMetadata}
-                    mappings={mappings.mappingsType}
-                    setMappings={mappings.requestMappings}
-                    infoPoints={infoPoints.enabled}
-                    toggleInfoPoints={infoPoints.toggleEnabled}
-                />
-            )}
+                {showSettings && (
+                    <SettingsMenu
+                        mappingsMetadata={mappings.mappingsMetadata}
+                        mappings={mappings.mappingsType}
+                        setMappings={mappings.requestMappings}
+                        infoPoints={infoPoints.enabled}
+                        toggleInfoPoints={infoPoints.toggleEnabled}
+                    />
+                )}
 
-            {flameOpened && flameData && (
-                <div
-                    className="flameview"
-                    style={{ display: showFlame ? undefined : 'none' }}
-                >
-                    <div className="header view-header">
-                        <p className="view-description">
-                            Click a frame to zoom in, and a parent frame to zoom
-                            back out. To graph part of the tree, right-click a
-                            frame in the call tree and choose &quot;View as
-                            Flame Graph&quot;.
-                        </p>
+                {flameOpened && flameData && (
+                    <div
+                        className="flameview"
+                        style={{ display: showFlame ? undefined : 'none' }}
+                    >
+                        <div className="header view-header">
+                            <p className="view-description">
+                                Click a frame to zoom in, and a parent frame to
+                                zoom back out. To graph part of the tree,
+                                right-click a frame in the call tree and choose
+                                &quot;View as Flame Graph&quot;.
+                            </p>
+                        </div>
+                        <Flame
+                            flameData={flameData}
+                            mappings={mappings.mappingsResolver}
+                            metadata={metadata}
+                            timeSelector={timeSelector}
+                        />
                     </div>
-                    <Flame
-                        flameData={flameData}
+                )}
+
+                <div
+                    style={{
+                        display: displayMode === 'tree' ? undefined : 'none',
+                    }}
+                >
+                    <SamplerContext
                         mappings={mappings.mappingsResolver}
+                        infoPoints={infoPoints}
+                        highlighted={highlighted}
+                        searchQuery={searchQuery}
+                        labelMode={labelMode}
                         metadata={metadata}
                         timeSelector={timeSelector}
-                    />
+                    >
+                        {view === VIEW_ALL ? (
+                            <AllView data={data} setLabelMode={setLabelMode} />
+                        ) : view === VIEW_FLAT ? (
+                            <FlatView
+                                data={flatViewData?.data ?? data}
+                                viewData={flatViewData?.viewData}
+                                setLabelMode={setLabelMode}
+                            />
+                        ) : (
+                            <SourcesView
+                                data={sourcesViewData?.data ?? data}
+                                viewData={sourcesViewData?.viewData}
+                                setLabelMode={setLabelMode}
+                            />
+                        )}
+                        {infoPoints.enabled && (
+                            <Tooltip
+                                id="infopoint-tooltip"
+                                place="right"
+                                className="infopoint-tooltip"
+                                clickable
+                            />
+                        )}
+                    </SamplerContext>
                 </div>
-            )}
 
-            <div
-                style={{
-                    display:
-                        onProfilerTab && displayMode === 'tree'
-                            ? undefined
-                            : 'none',
-                }}
-            >
-                <SamplerContext
-                    mappings={mappings.mappingsResolver}
-                    infoPoints={infoPoints}
-                    highlighted={highlighted}
-                    searchQuery={searchQuery}
-                    labelMode={labelMode}
-                    metadata={metadata}
-                    timeSelector={timeSelector}
-                >
-                    {view === VIEW_ALL ? (
-                        <AllView data={data} setLabelMode={setLabelMode} />
-                    ) : view === VIEW_FLAT ? (
-                        <FlatView
-                            data={flatViewData?.data ?? data}
-                            viewData={flatViewData?.viewData}
-                            setLabelMode={setLabelMode}
-                        />
-                    ) : (
-                        <SourcesView
-                            data={sourcesViewData?.data ?? data}
-                            viewData={sourcesViewData?.viewData}
-                            setLabelMode={setLabelMode}
-                        />
-                    )}
-                    {infoPoints.enabled && (
-                        <Tooltip
-                            id="infopoint-tooltip"
-                            place="right"
-                            className="infopoint-tooltip"
-                            clickable
-                        />
-                    )}
-                </SamplerContext>
-            </div>
-
-            {onProfilerTab && data.threads.length === 0 && (
-                <NoData isConnectedToSocket={!!socket.socket.socket} />
-            )}
+                {data.threads.length === 0 && (
+                    <NoData isConnectedToSocket={!!socket.socket.socket} />
+                )}
+            </ViewerTabSection>
 
             <Menu id={'sampler-cm'} theme="dark">
                 <Item onClick={handleFlame}>View as Flame Graph</Item>

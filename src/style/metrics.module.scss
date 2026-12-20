@@ -1,15 +1,5 @@
 .metrics {
     :global {
-        .metrics-toolbar {
-            display: flex;
-            justify-content: flex-end;
-            padding: 0 0 10px 0;
-        }
-
-        .range-selector {
-            padding: 10px 30px 10px 15px;
-        }
-
         .metrics-container {
             display: flex;
             justify-content: space-evenly;

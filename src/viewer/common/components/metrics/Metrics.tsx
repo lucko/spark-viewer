@@ -1,7 +1,5 @@
-import { useState } from 'react';
 import styles from '../../../../style/metrics.module.scss';
 import { Metrics as MetricsProto } from '../../../proto/spark_pb';
-import TimeRangeSelect from './TimeRangeSelect';
 import CpuMetric from './types/CpuMetric';
 import MemoryAllocMetric from './types/MemoryAllocMetric';
 import MemoryMetric from './types/MemoryMetric';
@@ -12,17 +10,13 @@ import WorldMetric from './types/WorldMetric';
 
 export interface MetricsProps {
     metrics: MetricsProto;
+    /** time range to show, in minutes */
+    timeRange: number;
 }
 
-export default function Metrics({ metrics }: MetricsProps) {
-    const [timeRange, setTimeRange] = useState<number>(15);
-
+export default function Metrics({ metrics, timeRange }: MetricsProps) {
     return (
         <div className={styles.metrics}>
-            <div className="metrics-toolbar">
-                <TimeRangeSelect value={timeRange} onChange={setTimeRange} />
-            </div>
-
             <div className="metrics-container">
                 <TpsMetric metrics={metrics} timeRange={timeRange} />
                 <MsptMetric metrics={metrics} timeRange={timeRange} />

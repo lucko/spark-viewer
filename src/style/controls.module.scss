@@ -75,9 +75,16 @@
             gap: 10px;
         }
 
-        // very narrow screens: drop the icons so the tabs fit
+        // very narrow screens: drop the icons and wrap the tabs so they fit
         @media (max-width: 500px) {
+            .controls-row > .viewer-tabs {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                flex-basis: 100%;
+            }
+
             .viewer-tab {
+                justify-content: center;
                 padding: 0 10px;
 
                 svg {
@@ -242,8 +249,8 @@
 
 /* the call tree / flame graph toolbar: sticks directly below the top bar */
 .profilerToolbar {
-    top: var(--controls-height, 60px);
-    z-index: 9;
+    top: calc(var(--controls-height, 60px) + var(--section-header-height, 0px));
+    z-index: 8;
     padding-top: 6px;
 
     :global {

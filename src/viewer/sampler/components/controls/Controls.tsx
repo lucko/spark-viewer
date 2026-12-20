@@ -1,12 +1,10 @@
 import { Dispatch, RefObject, SetStateAction, useRef } from 'react';
 import styles from '../../../../style/controls.module.scss';
 import StickyLogo from '../../../common/components/StickyLogo';
-import ViewerTabs, {
-    ViewerTab,
-    ViewerTabId,
-} from '../../../common/components/ViewerTabs';
+import ViewerTabs, { ViewerTab } from '../../../common/components/ViewerTabs';
 import ExportButton from '../../../common/components/controls/ExportButton';
 import useIsStuck from '../../../common/hooks/useIsStuck';
+import { ViewerSections } from '../../../common/hooks/useViewerSections';
 import { ExportCallback } from '../../../common/logic/export';
 import { SamplerMetadata } from '../../../proto/spark_pb';
 import { SocketBinding } from '../../hooks/useSocketBindings';
@@ -16,8 +14,7 @@ import LastUpdateSpinner from './LastUpdateSpinner';
 export interface ControlsProps {
     metadata: SamplerMetadata;
     tabs: ViewerTab[];
-    activeTab: ViewerTabId;
-    setActiveTab: (tab: ViewerTabId) => void;
+    sections: ViewerSections;
     exportCallback: ExportCallback;
     socket: SocketBinding;
     showSocketInfo: boolean;
@@ -33,8 +30,7 @@ export interface ControlsProps {
 export default function Controls({
     metadata,
     tabs,
-    activeTab,
-    setActiveTab,
+    sections,
     exportCallback,
     socket,
     showSocketInfo,
@@ -50,11 +46,7 @@ export default function Controls({
             <div className="controls-row">
                 <StickyLogo visible={stuck} />
                 <SamplerTitle metadata={metadata} />
-                <ViewerTabs
-                    tabs={tabs}
-                    active={activeTab}
-                    setActive={setActiveTab}
-                />
+                <ViewerTabs tabs={tabs} sections={sections} />
                 <ExportButton exportCallback={exportCallback} />
                 <LastUpdateSpinner
                     socket={socket}

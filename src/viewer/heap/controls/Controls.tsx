@@ -1,12 +1,10 @@
-import { useRef } from 'react';
+import { RefObject, useRef } from 'react';
 import styles from '../../../style/controls.module.scss';
 import StickyLogo from '../../common/components/StickyLogo';
-import ViewerTabs, {
-    ViewerTab,
-    ViewerTabId,
-} from '../../common/components/ViewerTabs';
+import ViewerTabs, { ViewerTab } from '../../common/components/ViewerTabs';
 import ExportButton from '../../common/components/controls/ExportButton';
 import useIsStuck from '../../common/hooks/useIsStuck';
+import { ViewerSections } from '../../common/hooks/useViewerSections';
 import { ExportCallback } from '../../common/logic/export';
 import { HeapMetadata } from '../../proto/spark_pb';
 import HeapTitle from '../HeapTitle';
@@ -14,19 +12,21 @@ import HeapTitle from '../HeapTitle';
 export interface ControlsProps {
     metadata: HeapMetadata;
     tabs: ViewerTab[];
-    activeTab: ViewerTabId;
-    setActiveTab: (tab: ViewerTabId) => void;
+    sections: ViewerSections;
+    /** ref to the sticky top bar, used to offset the sticky section headers */
+    barRef?: RefObject<HTMLDivElement>;
     exportCallback: ExportCallback;
 }
 
 export default function Controls({
     metadata,
     tabs,
-    activeTab,
-    setActiveTab,
+    sections,
+    barRef,
     exportCallback,
 }: ControlsProps) {
-    const ref = useRef<HTMLDivElement>(null);
+    const localRef = useRef<HTMLDivElement>(null);
+    const ref = barRef ?? localRef;
     const stuck = useIsStuck(ref);
 
     return (
@@ -34,11 +34,7 @@ export default function Controls({
             <div className="controls-row">
                 <StickyLogo visible={stuck} />
                 <HeapTitle metadata={metadata} />
-                <ViewerTabs
-                    tabs={tabs}
-                    active={activeTab}
-                    setActive={setActiveTab}
-                />
+                <ViewerTabs tabs={tabs} sections={sections} />
                 <ExportButton exportCallback={exportCallback} />
             </div>
         </div>
