@@ -7,6 +7,9 @@ import {
 import ChunkCountsList from './ChunkCountsList';
 import EntityCountsList from './EntityCountsList';
 
+// rendering thousands of rows makes the page slow, so only list the busiest
+const MAX_REGIONS = 100;
+
 export interface WorldRegionSummaryProps {
     worlds: WorldStatistics_World[];
 }
@@ -14,7 +17,9 @@ export interface WorldRegionSummaryProps {
 export default function WorldRegionSummary({
     worlds,
 }: WorldRegionSummaryProps) {
-    const regions = useMemo(() => regionsByEntityCount(worlds), [worlds]);
+    const allRegions = useMemo(() => regionsByEntityCount(worlds), [worlds]);
+    const regions = allRegions.slice(0, MAX_REGIONS);
+    const more = allRegions.length - regions.length;
     const [selectedKey, setSelectedKey] = useState<string>();
 
     // fall back to the busiest region (e.g. if live data no longer has the
@@ -33,6 +38,7 @@ export default function WorldRegionSummary({
         <div className="md-card region-view">
             <RegionList
                 regions={regions}
+                more={more}
                 selectedIndex={selectedIndex}
                 onSelect={setSelectedKey}
             />
@@ -43,10 +49,12 @@ export default function WorldRegionSummary({
 
 const RegionList = ({
     regions,
+    more,
     selectedIndex,
     onSelect,
 }: {
     regions: Region[];
+    more: number;
     selectedIndex: number;
     onSelect: (key: string) => void;
 }) => {
@@ -97,6 +105,7 @@ const RegionList = ({
                     </button>
                 );
             })}
+            {more > 0 && <p className="count-more">and {more} more</p>}
         </div>
     );
 };

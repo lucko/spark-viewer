@@ -874,6 +874,11 @@ $md-body: 16px;
                     overflow-y: auto;
                     padding-right: 4px;
 
+                    // line up with the region names
+                    > .count-more {
+                        margin-left: calc(2.5em + 16px);
+                    }
+
                     > button {
                         display: grid;
                         grid-template-columns: 2.5em 1fr;
