@@ -197,11 +197,15 @@ function useEntryFilter<T extends Entry>(
 ): EntryFilter<T> {
     const [showBuiltIn, setShowBuiltIn] = useState(false);
     // when searching, built-in entries are included so nothing is missed
-    const visible = entries.filter(
-        entry =>
-            (query || showBuiltIn || !entry.builtIn) &&
-            matchesQuery(query, searchableFields(entry))
-    );
+    const visible = entries
+        .filter(
+            entry =>
+                (query || showBuiltIn || !entry.builtIn) &&
+                matchesQuery(query, searchableFields(entry))
+        )
+        .sort((a, b) =>
+            a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+        );
     return {
         all: entries,
         visible,
