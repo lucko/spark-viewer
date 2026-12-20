@@ -33,9 +33,11 @@ export default function GameRules({ gameRules }: GameRulesProps) {
                 <h3 className="md-section-title">
                     Overridden game rules{' '}
                     <span className="md-muted">
-                        ({query
+                        (
+                        {query
                             ? `${visibleOverridden.length} of ${overridden.length}`
-                            : overridden.length})
+                            : overridden.length}
+                        )
                     </span>
                 </h3>
                 {overridden.length === 0 ? (
@@ -97,9 +99,11 @@ export default function GameRules({ gameRules }: GameRulesProps) {
                 <h3 className="md-section-title">
                     All defaults{' '}
                     <span className="md-muted">
-                        ({query
+                        (
+                        {query
                             ? `${visibleDefaults.length} of ${gameRules.length}`
-                            : gameRules.length})
+                            : gameRules.length}
+                        )
                     </span>
                     <button
                         className="md-button"

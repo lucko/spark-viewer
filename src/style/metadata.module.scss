@@ -345,7 +345,8 @@ $md-body: 16px;
                     columns: 2 480px;
                     column-gap: 40px;
 
-                    ul, table {
+                    ul,
+                    table {
                         margin-left: 10px;
                     }
                 }
@@ -731,7 +732,7 @@ $md-body: 16px;
                         background-color: var(--bg-tertiary);
                     }
 
-                    @media (max-width: 1100px){
+                    @media (max-width: 1100px) {
                         max-height: 350px;
                     }
                 }

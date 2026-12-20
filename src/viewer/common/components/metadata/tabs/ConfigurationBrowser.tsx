@@ -172,7 +172,9 @@ function FolderSection({ folder, control }: FolderSectionProps) {
         <section className="config-folder">
             <h3 className="md-section-title">
                 <Highlight text={name} query={query} />
-                <span className="md-muted">({plural(files.length, 'file')})</span>
+                <span className="md-muted">
+                    ({plural(files.length, 'file')})
+                </span>
             </h3>
             <ConfigSections
                 files={files.filter(([, value]) => !isEmptyConfig(value))}
