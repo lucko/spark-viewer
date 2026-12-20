@@ -8,8 +8,9 @@ import {
     useMemo,
     useState,
 } from 'react';
-import TextBox from '../components/TextBox';
+import SparkLayout from '../components/SparkLayout';
 import { SelectedFileContext } from '../pages/_app';
+import { ViewerToolbarMessage } from './common/components/ViewerToolbar';
 import { ExportCallback } from './common/logic/export';
 import {
     fetchFromBytebin,
@@ -98,54 +99,67 @@ export default function SparkViewer() {
         })();
     }, [status, setStatus, code, selectedFile, router]);
 
-    switch (status) {
-        case LOADING_DATA:
-            return (
-                <TextBox>
-                    {code === '_' ? 'Loading file...' : 'Downloading...'}
-                </TextBox>
-            );
-        case FAILED_DATA:
-            return (
-                <TextBox extraClassName="loading-error">
-                    Unable to load the data. Perhaps it expired? Are you using a
-                    recent version?
-                </TextBox>
-            );
-        case LOADED_PROFILE_DATA:
-            return (
-                <Suspense fallback={<TextBox>Loading...</TextBox>}>
-                    <Sampler
-                        data={data as SamplerData}
-                        fetchUpdatedData={fetchUpdatedData}
-                        metadata={metadata as SamplerMetadata}
-                        setMetadata={setMetadata}
-                        exportCallback={exportCallback!}
-                    />
-                </Suspense>
-            );
-        case LOADED_HEAP_DATA:
-            return (
-                <Suspense fallback={<TextBox>Loading...</TextBox>}>
-                    <Heap
-                        data={data as HeapData}
-                        metadata={metadata as HeapMetadata}
-                        exportCallback={exportCallback!}
-                    />
-                </Suspense>
-            );
-        case LOADED_HEALTH_DATA:
-            return (
-                <Suspense fallback={<TextBox>Loading...</TextBox>}>
-                    <Health
-                        data={data as HealthData}
-                        metadata={metadata as HealthMetadata}
-                        setMetadata={setMetadata}
-                        exportCallback={exportCallback!}
-                    />
-                </Suspense>
-            );
-        default:
-            return <TextBox>Unknown state - this is a bug.</TextBox>;
+    // the viewer toolbar (logo, title & theme toggle) replaces the site header
+    return <SparkLayout header={null}>{renderStatus()}</SparkLayout>;
+
+    function renderStatus() {
+        const loadingToolbar = (
+            <ViewerToolbarMessage>Loading...</ViewerToolbarMessage>
+        );
+
+        switch (status) {
+            case LOADING_DATA:
+                return (
+                    <ViewerToolbarMessage>
+                        {code === '_' ? 'Loading file...' : 'Downloading...'}
+                    </ViewerToolbarMessage>
+                );
+            case FAILED_DATA:
+                return (
+                    <ViewerToolbarMessage className="loading-error">
+                        Unable to load the data. Perhaps it expired? Are you
+                        using a recent version?
+                    </ViewerToolbarMessage>
+                );
+            case LOADED_PROFILE_DATA:
+                return (
+                    <Suspense fallback={loadingToolbar}>
+                        <Sampler
+                            data={data as SamplerData}
+                            fetchUpdatedData={fetchUpdatedData}
+                            metadata={metadata as SamplerMetadata}
+                            setMetadata={setMetadata}
+                            exportCallback={exportCallback!}
+                        />
+                    </Suspense>
+                );
+            case LOADED_HEAP_DATA:
+                return (
+                    <Suspense fallback={loadingToolbar}>
+                        <Heap
+                            data={data as HeapData}
+                            metadata={metadata as HeapMetadata}
+                            exportCallback={exportCallback!}
+                        />
+                    </Suspense>
+                );
+            case LOADED_HEALTH_DATA:
+                return (
+                    <Suspense fallback={loadingToolbar}>
+                        <Health
+                            data={data as HealthData}
+                            metadata={metadata as HealthMetadata}
+                            setMetadata={setMetadata}
+                            exportCallback={exportCallback!}
+                        />
+                    </Suspense>
+                );
+            default:
+                return (
+                    <ViewerToolbarMessage>
+                        Unknown state - this is a bug.
+                    </ViewerToolbarMessage>
+                );
+        }
     }
 }

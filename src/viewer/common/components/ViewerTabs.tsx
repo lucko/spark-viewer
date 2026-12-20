@@ -4,10 +4,7 @@ import {
     faGauge,
     faInfoCircle,
 } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import classNames from 'classnames';
 import { SparkMetadata } from '../../proto/guards';
-import { ViewerSections } from '../hooks/useViewerSections';
 
 export type ViewerTabId = 'stats' | 'metadata' | 'metrics' | 'main';
 
@@ -39,36 +36,4 @@ export function getViewerTabs(
         tabs.push({ id: 'main', ...mainTab });
     }
     return tabs;
-}
-
-export interface ViewerTabsProps {
-    tabs: ViewerTab[];
-    sections: ViewerSections;
-}
-
-/**
- * Buttons to show/hide each section. Showing a section also scrolls to it.
- */
-export default function ViewerTabs({ tabs, sections }: ViewerTabsProps) {
-    if (tabs.length <= 1) {
-        return null;
-    }
-
-    return (
-        <nav className="viewer-tabs">
-            {tabs.map(tab => (
-                <button
-                    key={tab.id}
-                    aria-pressed={sections.isOpen(tab.id)}
-                    className={classNames('textbox', 'viewer-tab', {
-                        toggled: sections.isOpen(tab.id),
-                    })}
-                    onClick={() => sections.select(tab.id)}
-                >
-                    <FontAwesomeIcon icon={tab.icon} />
-                    <span>{tab.label}</span>
-                </button>
-            ))}
-        </nav>
-    );
 }

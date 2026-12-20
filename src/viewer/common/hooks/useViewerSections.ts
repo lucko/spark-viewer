@@ -1,14 +1,11 @@
 import { get as lsGet } from 'local-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { ViewerTabId } from '../components/ViewerTabs';
 import useToggle from './useToggle';
 
 export interface ViewerSections {
     isOpen: (id: ViewerTabId) => boolean;
-    /** collapses/expands a section in place */
     toggle: (id: ViewerTabId) => void;
-    /** closes an open section, or opens a closed one and scrolls to it */
-    select: (id: ViewerTabId) => void;
 }
 
 export function sectionElementId(id: string) {
@@ -54,24 +51,5 @@ export default function useViewerSections(hasMain: boolean): ViewerSections {
 
     const toggle = (id: ViewerTabId) => setters[id](open => !open);
 
-    // scroll once the section has been opened & rendered
-    const [scrollTarget, setScrollTarget] = useState<ViewerTabId>();
-    useEffect(() => {
-        if (!scrollTarget) return;
-        document
-            .getElementById(sectionElementId(scrollTarget))
-            ?.scrollIntoView();
-        setScrollTarget(undefined);
-    }, [scrollTarget]);
-
-    const select = (id: ViewerTabId) => {
-        if (isOpen(id)) {
-            setters[id](false);
-        } else {
-            setters[id](true);
-            setScrollTarget(id);
-        }
-    };
-
-    return { isOpen, toggle, select };
+    return { isOpen, toggle };
 }

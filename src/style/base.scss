@@ -4,6 +4,9 @@
 
 html {
     background-color: var(--bg-primary);
+    // reserve space for the scrollbar, so the page doesn't shift sideways
+    // when it appears (e.g. once the viewer has loaded)
+    scrollbar-gutter: stable;
 }
 
 body {
@@ -158,7 +161,6 @@ article {
 
 .viewer-section {
     --section-header-height: 32px;
-    scroll-margin-top: var(--controls-height, 60px);
 
     // narrow: the top bar is already tall, so don't stick the headers too
     @media (max-width: 900px) {

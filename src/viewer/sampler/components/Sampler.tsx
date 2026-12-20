@@ -244,17 +244,15 @@ export default function Sampler({
                 } as CSSProperties
             }
         >
-            <Notice />
             <Controls
                 barRef={controlsRef}
                 metadata={metadata}
-                tabs={tabs}
-                sections={sections}
                 exportCallback={exportCallback}
                 socket={socket}
                 showSocketInfo={showSocketInfo}
                 setShowSocketInfo={setShowSocketInfo}
             />
+            <Notice />
 
             {showSocketInfo && socket.socket.socket && (
                 <SocketInfo socket={socket} />

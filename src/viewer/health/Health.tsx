@@ -52,17 +52,15 @@ export default function Health({
                 } as CSSProperties
             }
         >
-            <Notice />
             <Controls
                 metadata={metadata}
-                tabs={tabs}
-                sections={sections}
                 exportCallback={exportCallback}
                 socket={socket}
                 showSocketInfo={showSocketInfo}
                 setShowSocketInfo={setShowSocketInfo}
                 barRef={controlsRef}
             />
+            <Notice />
             {showSocketInfo && socket.socket.socket && (
                 <SocketInfo socket={socket} />
             )}

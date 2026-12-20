@@ -49,14 +49,12 @@ export default function Heap({ data, metadata, exportCallback }: HeapProps) {
                 } as CSSProperties
             }
         >
-            <Notice />
             <Controls
                 metadata={metadata}
-                tabs={tabs}
-                sections={sections}
                 exportCallback={exportCallback}
                 barRef={controlsRef}
             />
+            <Notice />
             <ViewerTabContent
                 tabs={tabs}
                 sections={sections}

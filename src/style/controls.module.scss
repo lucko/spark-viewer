@@ -22,10 +22,23 @@
                 height: 40px;
             }
 
-            > .viewer-tabs,
             > .segmented-toggle {
                 flex-grow: 0;
                 flex-shrink: 0;
+            }
+
+            // the title shares the row with the logo & buttons, wrapping its
+            // pieces onto more lines (rather than pushing the buttons down)
+            > .title {
+                flex: 2 1 0;
+                min-width: 0;
+                height: auto;
+
+                // narrow: put the title on its own row below them instead
+                @media (max-width: 900px) {
+                    order: 1;
+                    flex-basis: 100%;
+                }
             }
         }
 
@@ -34,66 +47,33 @@
             margin: 0;
         }
 
-        // spark logo: collapsed until the bar sticks, then slides in
-        .sticky-logo {
+        // same look as the logo in the site header (no hover effect)
+        .viewer-logo {
             display: flex;
             align-items: center;
+            gap: 8px;
             flex: 0 0 auto;
-            width: 0;
             height: 40px;
-            margin-right: -10px; // cancel the row gap while hidden
-            overflow: hidden;
-            opacity: 0;
-            transition:
-                width 200ms ease-out,
-                margin-right 200ms ease-out,
-                opacity 200ms ease-out;
+            padding: 0 12px 0 6px;
+            border: 0;
+            border-radius: 5px;
+            background-color: var(--bg-secondary);
+            color: var(--text-white);
+            font-size: 14pt;
+        }
 
-            &.visible {
-                width: 32px;
-                margin-right: 0;
-                opacity: 1;
-            }
-
-            svg {
-                flex-shrink: 0;
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                transition: none;
-            }
-
-            // narrow: the row would wrap and the bar would jump in height
-            @media (max-width: 900px) {
-                display: none;
+        // narrow: the title moves to its own row, so keep the buttons right
+        @media (max-width: 900px) {
+            .viewer-logo {
+                margin-right: auto;
             }
         }
 
-        .viewer-tabs,
         .segmented-toggle {
             display: flex;
             gap: 10px;
         }
 
-        // very narrow screens: drop the icons and wrap the tabs so they fit
-        @media (max-width: 500px) {
-            .controls-row > .viewer-tabs {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                flex-basis: 100%;
-            }
-
-            .viewer-tab {
-                justify-content: center;
-                padding: 0 10px;
-
-                svg {
-                    display: none;
-                }
-            }
-        }
-
-        .viewer-tab,
         .segmented-button {
             display: flex;
             align-items: center;
@@ -177,6 +157,8 @@
         .button {
             max-width: 40px;
             width: 40px;
+            height: 40px;
+            background-color: var(--bg-secondary);
             cursor: pointer;
             user-select: none;
             display: flex;
@@ -194,23 +176,23 @@
         }
 
         .title {
-            text-align: center;
-            flex-grow: 2;
-            vertical-align: middle;
             display: flex;
+            flex-wrap: wrap;
+            align-items: center;
             justify-content: center;
-            flex-direction: column;
-
+            gap: 4px 48px;
+            padding: 4px 10px;
+            box-sizing: border-box;
             min-height: 40px;
-            height: fit-content;
 
             > span {
-                padding: 5px;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
             }
 
-            img {
-                vertical-align: top;
-                padding-right: 3px;
+            @media (max-width: 1100px) {
+                column-gap: 24px;
             }
         }
 

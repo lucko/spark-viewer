@@ -3,8 +3,9 @@ import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import { Suspense } from 'react';
 import SparkLayout from '../components/SparkLayout';
-import TextBox from '../components/TextBox';
 import { env } from '../env';
+import { ViewerToolbarMessage } from '../viewer/common/components/ViewerToolbar';
+import { NextPageWithLayout } from './_app';
 
 const SparkViewer = dynamic(() => import('../viewer/SparkViewer'));
 
@@ -12,14 +13,14 @@ interface ViewerPageProps {
     code: string;
 }
 
-export default function ViewerPage({ code }: ViewerPageProps) {
+const ViewerPage: NextPageWithLayout<ViewerPageProps> = ({ code }) => {
     return (
         <>
             {code !== '_' && <ThumbnailMetaTags code={code} />}
             <Suspense
                 fallback={
-                    <SparkLayout>
-                        <TextBox>Loading...</TextBox>
+                    <SparkLayout header={null}>
+                        <ViewerToolbarMessage>Loading...</ViewerToolbarMessage>
                     </SparkLayout>
                 }
             >
@@ -27,7 +28,13 @@ export default function ViewerPage({ code }: ViewerPageProps) {
             </Suspense>
         </>
     );
-}
+};
+
+// the viewer renders the layout itself, replacing the site header with the
+// viewer toolbar (which has the logo & theme toggle)
+ViewerPage.getLayout = page => page;
+
+export default ViewerPage;
 
 const ThumbnailMetaTags = ({ code }: ViewerPageProps) => {
     return (
