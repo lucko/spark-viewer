@@ -50,6 +50,7 @@ export default function SparkViewer() {
     const [data, setData] = useState<SamplerData | HeapData | HealthData>();
     const [metadata, setMetadata] = useState<SparkMetadata>();
     const [exportCallback, setExportCallback] = useState<ExportCallback>();
+    const [error, setError] = useState<unknown>();
 
     const fetchUpdatedData = useCallback(
         async (payloadId: string) => {
@@ -74,14 +75,20 @@ export default function SparkViewer() {
         }
 
         (async () => {
+            let result: FetchResult;
             try {
-                let result: FetchResult;
                 if (code !== '_') {
                     result = await fetchFromBytebin(code, router, false);
                 } else {
                     result = await fetchFromFile(selectedFile);
                 }
+            } catch (e) {
+                console.log(e);
+                setStatus(FAILED_DATA);
+                return;
+            }
 
+            try {
                 if (result.exportCallback) {
                     setExportCallback(() => result.exportCallback);
                 }
@@ -92,10 +99,15 @@ export default function SparkViewer() {
                 setStatus(status);
             } catch (e) {
                 console.log(e);
-                setStatus(FAILED_DATA);
+                setError(e);
             }
         })();
     }, [status, setStatus, code, selectedFile, router]);
+
+    // re-throw during render so that the error page (_error.tsx) shows it
+    if (error) {
+        throw error;
+    }
 
     // the viewer toolbar (logo, title & theme toggle) replaces the site header
     return <SparkLayout header={null}>{renderStatus()}</SparkLayout>;
@@ -107,8 +119,7 @@ export default function SparkViewer() {
             case FAILED_DATA:
                 return (
                     <ViewerToolbarMessage className="loading-error">
-                        Unable to load the data. Perhaps it expired? Are you
-                        using a recent version?
+                        Loading Error - the upload may have expired or the code may be invalid.
                     </ViewerToolbarMessage>
                 );
             case LOADED_PROFILE_DATA:
