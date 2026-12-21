@@ -1,15 +1,9 @@
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
-import {
-    Suspense,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
-} from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import SparkLayout from '../components/SparkLayout';
 import { SelectedFileContext } from '../pages/_app';
+import LoadingMessage from './common/components/LoadingMessage';
 import { ViewerToolbarMessage } from './common/components/ViewerToolbar';
 import { ExportCallback } from './common/logic/export';
 import {
@@ -37,8 +31,12 @@ import {
 } from './proto/spark_pb';
 import SamplerData from './sampler/SamplerData';
 
-const Heap = dynamic(() => import('./heap/Heap'));
-const Sampler = dynamic(() => import('./sampler/components/Sampler'));
+// keep showing the same message while the viewer code loads, rather than a
+// blank page (next/dynamic doesn't trigger Suspense fallbacks)
+const Heap = dynamic(() => import('./heap/Heap'), { loading: LoadingMessage });
+const Sampler = dynamic(() => import('./sampler/components/Sampler'), {
+    loading: LoadingMessage,
+});
 
 export default function SparkViewer() {
     const router = useRouter();
@@ -103,17 +101,9 @@ export default function SparkViewer() {
     return <SparkLayout header={null}>{renderStatus()}</SparkLayout>;
 
     function renderStatus() {
-        const loadingToolbar = (
-            <ViewerToolbarMessage>Loading...</ViewerToolbarMessage>
-        );
-
         switch (status) {
             case LOADING_DATA:
-                return (
-                    <ViewerToolbarMessage>
-                        {code === '_' ? 'Loading file...' : 'Downloading...'}
-                    </ViewerToolbarMessage>
-                );
+                return <LoadingMessage />;
             case FAILED_DATA:
                 return (
                     <ViewerToolbarMessage className="loading-error">
@@ -123,36 +113,30 @@ export default function SparkViewer() {
                 );
             case LOADED_PROFILE_DATA:
                 return (
-                    <Suspense fallback={loadingToolbar}>
-                        <Sampler
-                            data={data as SamplerData}
-                            fetchUpdatedData={fetchUpdatedData}
-                            metadata={metadata as SamplerMetadata}
-                            setMetadata={setMetadata}
-                            exportCallback={exportCallback!}
-                        />
-                    </Suspense>
+                    <Sampler
+                        data={data as SamplerData}
+                        fetchUpdatedData={fetchUpdatedData}
+                        metadata={metadata as SamplerMetadata}
+                        setMetadata={setMetadata}
+                        exportCallback={exportCallback!}
+                    />
                 );
             case LOADED_HEAP_DATA:
                 return (
-                    <Suspense fallback={loadingToolbar}>
-                        <Heap
-                            data={data as HeapData}
-                            metadata={metadata as HeapMetadata}
-                            exportCallback={exportCallback!}
-                        />
-                    </Suspense>
+                    <Heap
+                        data={data as HeapData}
+                        metadata={metadata as HeapMetadata}
+                        exportCallback={exportCallback!}
+                    />
                 );
             case LOADED_HEALTH_DATA:
                 return (
-                    <Suspense fallback={loadingToolbar}>
-                        <Health
-                            data={data as HealthData}
-                            metadata={metadata as HealthMetadata}
-                            setMetadata={setMetadata}
-                            exportCallback={exportCallback!}
-                        />
-                    </Suspense>
+                    <Health
+                        data={data as HealthData}
+                        metadata={metadata as HealthMetadata}
+                        setMetadata={setMetadata}
+                        exportCallback={exportCallback!}
+                    />
                 );
             default:
                 return (

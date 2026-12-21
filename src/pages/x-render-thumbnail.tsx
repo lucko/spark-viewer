@@ -1,6 +1,6 @@
-import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import Thumbnail from '../viewer/common/components/Thumbnail';
 import { SparkContentType } from '../viewer/common/logic/contentType';
 import { fetchFromBytebin } from '../viewer/common/logic/fetch';
 import {
@@ -9,10 +9,6 @@ import {
     SamplerDataLite,
 } from '../viewer/proto/spark_pb';
 import { NextPageWithLayout } from './_app';
-
-const Thumbnail = dynamic(
-    () => import('../viewer/common/components/Thumbnail')
-);
 
 const RenderThumbnail: NextPageWithLayout = () => {
     const router = useRouter();
@@ -47,11 +43,7 @@ const RenderThumbnail: NextPageWithLayout = () => {
     }
 
     if (data && type) {
-        return (
-            <Suspense fallback={null}>
-                <Thumbnail code={code} metadata={data.metadata!} type={type} />
-            </Suspense>
-        );
+        return <Thumbnail code={code} metadata={data.metadata!} type={type} />;
     }
 
     return <p>loading</p>;

@@ -1,13 +1,5 @@
 import { faStream } from '@fortawesome/free-solid-svg-icons';
-import dynamic from 'next/dynamic';
-import {
-    CSSProperties,
-    Suspense,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { Item, ItemParams, Menu } from 'react-contexify';
 import 'react-contexify/dist/ReactContexify.css';
 import { Tooltip } from 'react-tooltip';
@@ -43,6 +35,7 @@ import Flame from './flamegraph/Flame';
 import FlameControls, { threadKey } from './flamegraph/FlameControls';
 import NoData from './misc/NoData';
 import SocketInfo from './misc/SocketInfo';
+import RefineGraph from './refine/RefineGraph';
 import SamplerContext from './SamplerContext';
 import SettingsMenu from './settings/SettingsMenu';
 import AllView from './views/AllView';
@@ -50,8 +43,6 @@ import PackageNamesButton from './views/button/PackageNamesButton';
 import FlatView from './views/FlatView';
 import SourcesView from './views/SourcesView';
 import { View, VIEW_ALL, VIEW_FLAT } from './views/types';
-
-const RefineGraph = dynamic(() => import('./refine/RefineGraph'));
 
 export interface SamplerProps {
     data: SamplerData;
@@ -291,14 +282,12 @@ export default function Sampler({
 
             <ViewerTabSection tab={mainTab} sections={sections}>
                 {timeSelector.supported && (
-                    <Suspense fallback={null}>
-                        <RefineGraph
-                            show={showRefineGraph}
-                            setShow={setShowRefineGraph}
-                            timeSelector={timeSelector}
-                            windowStatistics={data.timeWindowStatistics}
-                        />
-                    </Suspense>
+                    <RefineGraph
+                        show={showRefineGraph}
+                        setShow={setShowRefineGraph}
+                        timeSelector={timeSelector}
+                        windowStatistics={data.timeWindowStatistics}
+                    />
                 )}
 
                 <ProfilerToolbar
