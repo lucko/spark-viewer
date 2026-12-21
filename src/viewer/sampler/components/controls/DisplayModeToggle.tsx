@@ -9,8 +9,8 @@ export interface DisplayModeToggleProps {
 }
 
 const MODES: SegmentedOption<DisplayMode>[] = [
-    { value: 'tree', label: 'Call tree', icon: faStream },
-    { value: 'flame', label: 'Flame graph', icon: faFire },
+    { value: 'tree', label: 'Call Tree', icon: faStream },
+    { value: 'flame', label: 'Flame Graph', icon: faFire },
 ];
 
 export default function DisplayModeToggle({

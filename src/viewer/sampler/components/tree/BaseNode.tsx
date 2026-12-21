@@ -1,5 +1,5 @@
 import classnames from 'classnames';
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useContextMenu } from 'react-contexify';
 import SourceThreadVirtualNode from '../../node/SourceThreadVirtualNode';
 import VirtualNode from '../../node/VirtualNode';
@@ -7,6 +7,7 @@ import {
     HighlightedContext,
     InfoPointsContext,
     MappingsContext,
+    RevealContext,
     SearchQueryContext,
     TimeSelectorContext,
 } from '../SamplerContext';
@@ -31,6 +32,8 @@ const BaseNode = React.memo(({ parents, node, forcedTime }: BaseNodeProps) => {
     const highlighted = useContext(HighlightedContext)!;
     const searchQuery = useContext(SearchQueryContext)!;
     const timeSelector = useContext(TimeSelectorContext)!;
+    const reveal = useContext(RevealContext);
+    const ref = useRef<HTMLDivElement>(null);
 
     const bottomUp = useContext(BottomUpContext) && parents.length !== 0;
 
@@ -52,6 +55,22 @@ const BaseNode = React.memo(({ parents, node, forcedTime }: BaseNodeProps) => {
         const count = nodes.filter(n => searchQuery.matches(n)).length;
         return count <= 1;
     });
+
+    // expand the nodes on the path to a revealed node, then scroll to it
+    useEffect(() => {
+        if (!reveal || reveal.path[parents.length] !== node.getId()) {
+            return;
+        }
+        setExpanded(true);
+        if (parents.length === reveal.path.length - 1) {
+            ref.current?.scrollIntoView({ block: 'center' });
+            ref.current?.animate(
+                [{ backgroundColor: 'var(--bg-tertiary)' }, {}],
+                { duration: 2000, easing: 'ease-in' }
+            );
+            reveal.done();
+        }
+    }, [reveal, node, parents.length]);
 
     const parentsForChildren = useMemo(
         () => parents.concat([node]),
@@ -126,6 +145,7 @@ const BaseNode = React.memo(({ parents, node, forcedTime }: BaseNodeProps) => {
     return (
         <li className={classNames}>
             <div
+                ref={ref}
                 className={nodeInfoClassNames}
                 onClick={handleClick}
                 onContextMenu={handleContextMenu}

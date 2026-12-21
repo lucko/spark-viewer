@@ -217,31 +217,24 @@
         }
 
         .flame {
+            margin-top: 8px;
             background-color: var(--bg-secondary);
             padding: 20px;
             box-sizing: border-box;
             border-radius: 0.5rem;
 
-            > div {
-                overflow: hidden !important;
-            }
-
-            &.capped > div {
-                overflow-y: auto !important;
-            }
-
-            > div > div {
-                overflow-x: clip !important;
-                overflow-y: auto !important;
-            }
-
-            /* this feels a bit hacky but I'm not sure the correct way to override this */
-            .LabeledRect_div__3RSFb {
-                font-family: 'JetBrains Mono', monospace !important;
-            }
-
-            .LabeledRect_rect__11W7H {
-                stroke: var(--bg-header) !important;
+            .flame-frame {
+                position: absolute;
+                transition: all ease-in-out 200ms;
+                cursor: pointer;
+                user-select: none;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+                color: #000;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 12px;
+                line-height: 1.5;
             }
         }
 
@@ -249,7 +242,7 @@
             margin-bottom: 10px;
 
             &.graph-collapsed {
-                margin-top: -6px;
+                margin-top: -5px;
             }
 
             .VictoryContainer {

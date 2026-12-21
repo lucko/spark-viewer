@@ -26,6 +26,13 @@ export const TimeSelectorContext = createContext<TimeSelector | undefined>(
     undefined
 );
 
+// a call tree path (node ids from the thread down) to expand and scroll to
+export interface Reveal {
+    path: number[];
+    done: () => void;
+}
+export const RevealContext = createContext<Reveal | undefined>(undefined);
+
 export default function SamplerContext({
     mappings,
     infoPoints,

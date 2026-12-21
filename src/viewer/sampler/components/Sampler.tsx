@@ -46,6 +46,7 @@ import SocketInfo from './misc/SocketInfo';
 import SamplerContext from './SamplerContext';
 import SettingsMenu from './settings/SettingsMenu';
 import AllView from './views/AllView';
+import PackageNamesButton from './views/button/PackageNamesButton';
 import FlatView from './views/FlatView';
 import SourcesView from './views/SourcesView';
 import { View, VIEW_ALL, VIEW_FLAT } from './views/types';
@@ -82,11 +83,25 @@ export default function Sampler({
     const [flameRoot, setFlameRoot] = useState<VirtualNode>();
     const [flameThreadKey, setFlameThreadKey] = useState<string>();
     const [view, setView] = useState<View>(VIEW_ALL);
+    // call tree path to reveal, set by "View in Call Tree" in the flame graph
+    const [revealPath, setRevealPath] = useState<number[]>();
+    const reveal = useMemo(
+        () =>
+            revealPath && {
+                path: revealPath,
+                done: () => setRevealPath(undefined),
+            },
+        [revealPath]
+    );
     const [showRefineGraph, setShowRefineGraph] = useToggle(
         'prefShowGraph',
         true
     );
     const [showSettings, setShowSettings] = useState<boolean>(false);
+    const [showFlamePackageNames, setShowFlamePackageNames] = useToggle(
+        'prefFlamePackageNames',
+        false
+    );
     const [showSocketInfo, setShowSocketInfo] = useToggle(
         'prefShowSocket',
         false
@@ -229,6 +244,17 @@ export default function Sampler({
         setDisplayMode('flame');
     }
 
+    // Callback function for the "View in Call Tree" flame graph menu button
+    function handleViewInTree(args: ItemParams<{ node: VirtualNode }>) {
+        const path = args.props && callTreePath(args.props.node);
+        if (!path) {
+            return;
+        }
+        setView(VIEW_ALL);
+        setDisplayMode('tree');
+        setRevealPath(path);
+    }
+
     const supported =
         metadata?.platform?.sparkVersion && metadata.platform.sparkVersion >= 2;
 
@@ -319,12 +345,21 @@ export default function Sampler({
                                 right-click a frame in the call tree and choose
                                 &quot;View as Flame Graph&quot;.
                             </p>
+                            <div className="view-options">
+                                <PackageNamesButton
+                                    showPackageNames={showFlamePackageNames}
+                                    setShowPackageNames={
+                                        setShowFlamePackageNames
+                                    }
+                                />
+                            </div>
                         </div>
                         <Flame
                             flameData={flameData}
                             mappings={mappings.mappingsResolver}
                             metadata={metadata}
                             timeSelector={timeSelector}
+                            showPackageNames={showFlamePackageNames}
                         />
                     </div>
                 )}
@@ -344,7 +379,11 @@ export default function Sampler({
                         timeSelector={timeSelector}
                     >
                         {view === VIEW_ALL ? (
-                            <AllView data={data} setLabelMode={setLabelMode} />
+                            <AllView
+                                data={data}
+                                setLabelMode={setLabelMode}
+                                reveal={reveal}
+                            />
                         ) : view === VIEW_FLAT ? (
                             <FlatView
                                 data={flatViewData?.data ?? data}
@@ -379,6 +418,35 @@ export default function Sampler({
                 <Item onClick={handleHighlight}>Toggle bookmark</Item>
                 <Item onClick={handleHighlightClear}>Clear all bookmarks</Item>
             </Menu>
+            <Menu id={'flame-cm'} theme="dark">
+                <Item
+                    onClick={handleViewInTree}
+                    disabled={({ props }) => !callTreePath(props.node)}
+                >
+                    View in Call Tree
+                </Item>
+            </Menu>
         </div>
     );
+}
+
+/**
+ * The ids from the thread down to `node` in the "all" call tree, or undefined
+ * if the node isn't from it (e.g. graphed from the flat or sources view).
+ */
+function callTreePath(node: VirtualNode): number[] | undefined {
+    const path: number[] = [];
+    let n = node;
+    while (true) {
+        if (!(n instanceof BasicVirtualNode)) {
+            return undefined;
+        }
+        path.unshift(n.getId() as number);
+        const parent = n.getParents()[0];
+        if (!parent) {
+            break;
+        }
+        n = parent;
+    }
+    return n.getDetails().type === 'thread' ? path : undefined;
 }
