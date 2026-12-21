@@ -176,11 +176,12 @@
         }
 
         .title {
+            --title-gap: 48px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
-            gap: 4px 48px;
+            gap: 4px var(--title-gap);
             padding: 4px 10px;
             box-sizing: border-box;
             min-height: 40px;
@@ -191,8 +192,23 @@
                 gap: 8px;
             }
 
+            @media (min-width: 701px) {
+                > span + span {
+                    position: relative;
+
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        top: calc(50% - 10px);
+                        height: 20px;
+                        left: calc(var(--title-gap) / -2 - 1px);
+                        border-left: 2px solid var(--border-color);
+                    }
+                }
+            }
+
             @media (max-width: 1100px) {
-                column-gap: 24px;
+                --title-gap: 24px;
             }
         }
 
