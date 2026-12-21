@@ -110,6 +110,7 @@
                 border: 1px solid var(--border-dark);
                 background: var(--bg-tertiary);
                 border-radius: 8px;
+                overflow: hidden;
 
                 .inner {
                     display: inline-block;
