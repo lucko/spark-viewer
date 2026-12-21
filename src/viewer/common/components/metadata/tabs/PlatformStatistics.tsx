@@ -289,7 +289,7 @@ const ProfileCard = ({ metadata }: { metadata: SamplerMetadata }) => {
                 },
                 {
                     label: 'Tick threshold',
-                    value: tickThreshold && `>= ${tickThreshold}ms`,
+                    value: tickThreshold && `>= ${tickThreshold / 1000}ms`,
                 },
                 {
                     label: 'Ticks',
