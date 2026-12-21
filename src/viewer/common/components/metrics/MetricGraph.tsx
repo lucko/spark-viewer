@@ -1,9 +1,12 @@
+import { CSSProperties } from 'react';
 import {
     VictoryAxis,
     VictoryChart,
+    VictoryLabelProps,
     VictoryLegend,
     VictoryLine,
     VictoryTooltip,
+    VictoryTooltipProps,
     VictoryVoronoiContainer,
 } from 'victory';
 import getTheme from '../../util/victoryCharts';
@@ -20,8 +23,8 @@ export interface MetricGraphProps {
 }
 
 export default function MetricGraph({ series, format }: MetricGraphProps) {
-    const flyoutHeight = 25 + 15 * series.length;
-    const flyoutWidth = 200;
+    const flyoutHeight = 40 + 15 * series.length;
+    const flyoutWidth = 220;
     const flyoutOffset = { x: flyoutWidth / 2, y: flyoutHeight / 2 };
 
     return (
@@ -44,7 +47,8 @@ export default function MetricGraph({ series, format }: MetricGraphProps) {
                                 `${datum.childName}: ${format(datum.y)}`
                             }
                             labelComponent={
-                                <VictoryTooltip
+                                <CustomTooltip
+                                    series={series}
                                     flyoutStyle={{
                                         fill: 'black',
                                         opacity: 0.6,
@@ -147,4 +151,98 @@ export default function MetricGraph({ series, format }: MetricGraphProps) {
             </div>
         </>
     );
+}
+
+// props are injected by VictoryVoronoiContainer
+const CustomTooltip = ({
+    series,
+    ...props
+}: VictoryTooltipProps & {
+    series: MetricSeries[];
+    activePoints?: any[];
+    scale?: any;
+}) => {
+    const { activePoints, scale, text } = props;
+    if (!activePoints?.length) return null;
+
+    const x = scale.x(activePoints[0]._x);
+    const [bottom, top] = scale.y.range();
+    const styles = [props.style ?? []].flat();
+
+    return (
+        <g>
+            <g pointerEvents="none">
+                <line
+                    x1={x}
+                    x2={x}
+                    y1={top}
+                    y2={bottom}
+                    stroke="#888"
+                    strokeWidth={1}
+                />
+                {activePoints.map(point => (
+                    <circle
+                        key={point.childName}
+                        cx={x}
+                        cy={scale.y(point._y)}
+                        r={3.5}
+                        fill={
+                            series.find(s => s.name === point.childName)?.color
+                        }
+                    />
+                ))}
+            </g>
+            <VictoryTooltip
+                {...props}
+                // the container always supplies an array of label strings
+                text={[formatTime(activePoints[0]._x), ...(text as string[])]}
+                style={[{ ...styles[0], fill: 'white' }, ...styles]}
+                labelComponent={
+                    <TooltipLabel flyoutWidth={props.flyoutWidth as number} />
+                }
+            />
+        </g>
+    );
+};
+CustomTooltip.defaultEvents = VictoryTooltip.defaultEvents;
+
+// x and y are the centre of the flyout, injected by VictoryTooltip
+const TooltipLabel = ({
+                          x = 0,
+                          y = 0,
+                          text,
+                          style,
+                          flyoutWidth,
+                      }: VictoryLabelProps & { flyoutWidth: number }) => {
+    const lineHeight = 17;
+    const padding = 10;
+
+    const lines = [text].flat() as string[];
+    const styles = [style].flat() as CSSProperties[];
+    const top = y - ((lines.length - 1) * lineHeight) / 2;
+
+    return (
+        <g pointerEvents="none">
+            {lines.map((line, i) => (
+                <text
+                    key={i}
+                    x={i ? x - flyoutWidth / 2 + padding : x}
+                    y={top + i * lineHeight}
+                    style={styles[i]}
+                    textAnchor={i ? 'start' : 'middle'}
+                    dominantBaseline="central"
+                >
+                    {line}
+                </text>
+            ))}
+        </g>
+    );
+};
+
+function formatTime(timestamp: number) {
+    return new Date(timestamp).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+    });
 }
