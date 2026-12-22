@@ -1,17 +1,21 @@
-import { RefObject, useEffect, useState } from 'react';
+import { RefObject, useLayoutEffect, useState } from 'react';
 
 /**
  * Observes the width of a container element using ResizeObserver.
- * Returns `undefined` on the first render (before measurement).
+ * Returns `undefined` until the element has been measured.
  */
 export default function useContainerWidth(
     ref: RefObject<HTMLElement | null>
 ): number | undefined {
     const [width, setWidth] = useState<number | undefined>(undefined);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const el = ref.current;
         if (!el) return;
+
+        // measure before the first paint, so the content isn't drawn at no
+        // width first (which makes the page jump)
+        setWidth(el.getBoundingClientRect().width);
 
         const observer = new ResizeObserver(([entry]) => {
             setWidth(entry.contentRect.width);

@@ -69,14 +69,38 @@
                 background-image: url(data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgZm9jdXNhYmxlPSJmYWxzZSIgcm9sZT0iaW1nIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NDggNTEyIj48cGF0aCBmaWxsPSIjYjViNWI1IiBkPSJNNDggMzJoMzUyYzI2LjUxIDAgNDggMjEuNDkgNDggNDh2MzUyYzAgMjYuNTEtMjEuNDkgNDgtNDggNDhINDhjLTI2LjUxIDAtNDgtMjEuNDktNDgtNDhWODBjMC0yNi41MSAyMS40OS00OCA0OC00OHptMTQwLjQ4NSAzNTUuNTE1bDEyMy4wMjktMTIzLjAyOWM0LjY4Ni00LjY4NiA0LjY4Ni0xMi4yODQgMC0xNi45NzFsLTEyMy4wMjktMTIzLjAzYy03LjU2LTcuNTYtMjAuNDg1LTIuMjA2LTIwLjQ4NSA4LjQ4NXYyNDYuMDU5YzAgMTAuNjkxIDEyLjkyNiAxNi4wNDUgMjAuNDg1IDguNDg2eiI+PC9wYXRoPjwvc3ZnPg==);
             }
 
-            .native-part {
-                color: var(--text-darker);
+            .bar {
+                display: block;
+                min-width: 100px;
+                height: 15px;
+                margin-top: 2px;
+                margin-left: 20px;
+                border: 1px solid var(--border-dark);
+                background: var(--bg-tertiary);
+                border-radius: 8px;
+                overflow: hidden;
+
+                .inner {
+                    display: inline-block;
+                    height: 15px;
+                    background: var(--sampler-bar-color);
+                    border-radius: 8px;
+                }
+
+                @media screen and (max-width: 880px) {
+                    display: none !important;
+                }
             }
 
-            .package-part {
+            .infopoint {
                 color: var(--text-darker);
             }
+        }
 
+        .stack,
+        .flame-tooltip {
+            .native-part,
+            .package-part,
             .lambda-part {
                 color: var(--text-darker);
             }
@@ -99,32 +123,6 @@
                 padding: 0 6px;
                 margin: 0 5px;
                 background-color: rgba(255, 159, 67, 0.1);
-            }
-
-            .bar {
-                display: block;
-                min-width: 100px;
-                height: 15px;
-                margin-top: 2px;
-                margin-left: 20px;
-                border: 1px solid var(--border-dark);
-                background: var(--bg-tertiary);
-                border-radius: 8px;
-
-                .inner {
-                    display: inline-block;
-                    height: 15px;
-                    background: var(--sampler-bar-color);
-                    border-radius: 8px;
-                }
-
-                @media screen and (max-width: 880px) {
-                    display: none !important;
-                }
-            }
-
-            .infopoint {
-                color: var(--text-darker);
             }
         }
 
@@ -151,22 +149,56 @@
             }
         }
 
-        .graph > .header,
-        .allview > .header,
-        .flatview > .header,
-        .sourceview > .header {
+        .graph > .header {
             margin: 0 10px;
             max-width: 1000px;
             font-size: 16px;
 
+            h2 {
+                margin: 0;
+                font-size: 16px;
+                font-weight: normal;
+                color: var(--text-secondary);
+            }
+
+            p {
+                margin: 5px 0;
+                font-weight: 300;
+                font-size: 14px;
+                color: var(--text-secondary);
+            }
+        }
+
+        .allview > .view-header,
+        .flatview > .view-header,
+        .sourceview > .view-header,
+        .flameview > .view-header {
+            margin: 4px 10px 0;
+            font-size: 16px;
+
+            .view-description {
+                margin: 0 0 8px 0;
+                font-size: 14px;
+                color: var(--text-muted);
+            }
+
+            .view-options {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px 28px;
+
+                &:empty {
+                    display: none;
+                }
+            }
+
             .button {
-                margin-left: 20px;
-                margin-bottom: 20px;
+                max-width: 520px;
+                margin-bottom: 8px;
 
                 button {
-                    font-size: 16px;
-                    padding-left: 10px;
-                    padding-right: 10px;
+                    font-size: 15px;
+                    padding: 4px 10px;
 
                     span {
                         color: var(--accent-yellow);
@@ -174,36 +206,43 @@
                 }
 
                 p {
-                    margin: 5px 0;
+                    margin: 4px 0 0 2px;
                     font-weight: 300;
-                    font-size: 14px;
+                    font-size: 13px;
                     color: var(--text-secondary);
                 }
             }
         }
 
         .flame {
+            margin-top: 8px;
             background-color: var(--bg-secondary);
             padding: 20px;
             box-sizing: border-box;
             border-radius: 0.5rem;
 
-            > div > div {
-                overflow-x: clip !important;
-                overflow-y: auto !important;
-            }
-
-            /* this feels a bit hacky but I'm not sure the correct way to override this */
-            .LabeledRect_div__3RSFb {
-                font-family: 'JetBrains Mono', monospace !important;
-            }
-
-            .LabeledRect_rect__11W7H {
-                stroke: var(--bg-header) !important;
+            .flame-frame {
+                position: absolute;
+                transition: all ease-in-out 200ms;
+                cursor: pointer;
+                user-select: none;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+                color: #000;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 12px;
+                line-height: 1.5;
             }
         }
 
         .graph {
+            margin-bottom: 10px;
+
+            &.graph-collapsed {
+                margin-top: -5px;
+            }
+
             .VictoryContainer {
                 max-width: 1500px;
                 margin: 0 auto;
@@ -245,10 +284,36 @@
             }
         }
 
-        .infopoint-tooltip {
-            max-width: 500px;
+        .infopoint-tooltip,
+        .flame-tooltip {
             color: var(--text-primary);
             background-color: var(--bg-tertiary) !important;
+        }
+
+        .infopoint-tooltip {
+            max-width: 500px;
+        }
+
+        .flame-tooltip {
+            z-index: 100;
+            max-width: calc(100vw - 20px);
+            overflow-wrap: anywhere;
+            color: var(--text-secondary);
+
+            .percent {
+                margin-left: 0;
+            }
+
+            .time {
+                color: var(--text-muted);
+                font-size: 90%;
+            }
+
+            .flame-tooltip-info {
+                max-width: 500px;
+                margin-top: 8px;
+                color: var(--text-secondary);
+            }
         }
     }
 }

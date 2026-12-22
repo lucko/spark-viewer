@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction, useContext } from 'react';
 import { SamplerMetadata_SamplerMode } from '../../../../proto/spark_pb';
-import { MetadataContext } from '../../SamplerContext';
+import { MetadataContext } from '../../tree/SamplerTreeContext';
 import Button from './Button';
 
 export interface LabelModeButtonProps {

@@ -1,4 +1,4 @@
-import ConfigurationObject from './ConfigurationObject';
+import { ConfigurationBrowser } from './ConfigurationBrowser';
 
 export interface ServerConfigurationsProps {
     parsedConfigurations: Record<string, any>;
@@ -8,9 +8,9 @@ export default function ServerConfigurations({
     parsedConfigurations,
 }: ServerConfigurationsProps) {
     return (
-        <div className="configurations">
-            <p>The server is using the following configuration settings:</p>
-            <ConfigurationObject data={parsedConfigurations} />
-        </div>
+        <ConfigurationBrowser
+            data={parsedConfigurations}
+            description="The server is using the following configuration settings."
+        />
     );
 }

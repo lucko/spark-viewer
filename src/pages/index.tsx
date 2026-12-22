@@ -1,7 +1,4 @@
-import FilePicker from '../components/FilePicker';
-
-import NextLink from 'next/link';
-
+import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import {
     faArrowCircleDown,
     faBook,
@@ -10,15 +7,15 @@ import {
     faMicrochip,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import { ReactNode, useContext } from 'react';
+import FilePicker from '../components/FilePicker';
 import { HomepageHeader } from '../components/Header';
 import SparkLayout from '../components/SparkLayout';
-import { NextPageWithLayout, SelectedFileContext } from './_app';
-
-import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { env } from '../env';
 import styles from '../style/homepage.module.scss';
+import { NextPageWithLayout, SelectedFileContext } from './_app';
 
 const Index: NextPageWithLayout = () => {
     const { setSelectedFile } = useContext(SelectedFileContext);

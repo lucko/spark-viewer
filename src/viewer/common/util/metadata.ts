@@ -128,3 +128,17 @@ export function detectOnlineMode(
 
     return undefined;
 }
+
+const MODDED_PLATFORMS = ['Fabric', 'Forge', 'NeoForge'];
+
+/** Whether the platform loads "mods" (rather than "plugins"). */
+export function isModdedPlatform(platformName?: string) {
+    return MODDED_PLATFORMS.includes(platformName ?? '');
+}
+
+/** The word used for code sources on this platform: plugin(s) or mod(s). */
+export function sourceNoun(platformName?: string) {
+    return isModdedPlatform(platformName)
+        ? { singular: 'mod', plural: 'mods' }
+        : { singular: 'plugin', plural: 'plugins' };
+}

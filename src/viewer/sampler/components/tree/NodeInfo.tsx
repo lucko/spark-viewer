@@ -1,15 +1,12 @@
 import { ReactNode, useContext } from 'react';
-import {
-    formatBytesShort,
-    formatTime,
-    humanFriendlyPercentage,
-} from '../../../common/util/format';
+import { humanFriendlyPercentage } from '../../../common/util/format';
 import { SamplerMetadata_SamplerMode } from '../../../proto/spark_pb';
+import NodeTimeAndSource, { formatValue } from './NodeTimeAndSource';
 import {
     LabelModeContext,
     MetadataContext,
     TimeSelectorContext,
-} from '../SamplerContext';
+} from './SamplerTreeContext';
 
 export interface NodeInfoProps {
     children: ReactNode;
@@ -73,35 +70,23 @@ export default function NodeInfo({
         }
     }
 
-    function formatValue(value: number) {
-        if (metadata.samplerMode === SamplerMetadata_SamplerMode.ALLOCATION) {
-            return formatBytesShort(value);
-        } else {
-            return formatTime(value) + 'ms';
-        }
-    }
-
     return (
         <>
             <span className="name">
                 {children}
                 <span className="percent" style={{ filter, opacity }}>
                     {labelMode
-                        ? `${formatValue(timePerInterval!)}`
+                        ? formatValue(timePerInterval!, metadata.samplerMode)
                         : humanFriendlyPercentage(time / threadTime)}
                 </span>
                 {infoPoint}
-                <span className="time">
-                    {formatValue(time)}
-                    {Math.floor(selfTime) > 0 && !isSourceRoot && (
-                        <>
-                            {' '}
-                            (self: {formatValue(selfTime)} -{' '}
-                            {humanFriendlyPercentage(selfTime / threadTime)})
-                        </>
-                    )}
-                    {!!source && <> ({source})</>}
-                </span>
+                <NodeTimeAndSource
+                    time={time}
+                    selfTime={isSourceRoot ? 0 : selfTime}
+                    threadTime={threadTime}
+                    source={source}
+                    samplerMode={metadata.samplerMode}
+                />
             </span>
             <div className="bar">
                 <span

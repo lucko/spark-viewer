@@ -2,9 +2,15 @@
     flex-grow: 1;
 
     :global {
+        // fills the rest of the viewport below the toolbars
+        .heap-table-container {
+            height: calc(100vh - 290px);
+            min-height: 300px;
+            margin-top: 10px;
+        }
+
         .heap-table {
             font-size: 1.1em;
-            margin-top: 20px;
             display: flex;
             flex-direction: column;
             height: 100%;

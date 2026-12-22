@@ -1,3 +1,11 @@
+import {
+    faClock,
+    faFilter,
+    faMicrochip,
+    faQuoteLeft,
+    faStopwatch,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Head from 'next/head';
 import Avatar from '../../common/components/Avatar';
 import { formatBytesShort, formatDate } from '../../common/util/format';
@@ -14,7 +22,6 @@ export interface SamplerTitleProps {
 export default function SamplerTitle({ metadata }: SamplerTitleProps) {
     const { user, startTime, interval, dataAggregator } = metadata;
 
-    const comment = metadata.comment ? '"' + metadata.comment + '"' : '';
     const [startTimeStr, startDateStr] = formatDate(startTime);
 
     let ticksOver = '';
@@ -23,7 +30,7 @@ export default function SamplerTitle({ metadata }: SamplerTitleProps) {
         dataAggregator.type === SamplerMetadata_DataAggregator_Type.TICKED
     ) {
         ticksOver =
-            ', ticks >= ' + dataAggregator.tickLengthThreshold / 1000 + 'ms';
+            'ticks >= ' + dataAggregator.tickLengthThreshold / 1000 + 'ms';
     }
 
     const alloc =
@@ -42,13 +49,34 @@ export default function SamplerTitle({ metadata }: SamplerTitleProps) {
                 </title>
             </Head>
             <span>
-                {comment}
+                <FontAwesomeIcon icon={faMicrochip} />
+                {title}
+            </span>
+            {metadata.comment && (
+                <span>
+                    <FontAwesomeIcon icon={faQuoteLeft} />
+                    {metadata.comment}
+                </span>
+            )}
+            <span>
                 <Avatar user={user} platform={metadata.platform} />
-                {user?.name} @ {startTimeStr} {startDateStr},{' '}
+                {user?.name}
+            </span>
+            <span>
+                <FontAwesomeIcon icon={faClock} />
+                {startTimeStr} {startDateStr}
+            </span>
+            <span>
+                <FontAwesomeIcon icon={faStopwatch} />
                 {lock ? 'lock contention, threshold' : 'interval'}{' '}
                 {formattedInterval}
-                {ticksOver}
             </span>
+            {ticksOver && (
+                <span>
+                    <FontAwesomeIcon icon={faFilter} />
+                    {ticksOver}
+                </span>
+            )}
         </div>
     );
 }

@@ -1,8 +1,7 @@
 import { faSliders } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import TextBox from '../../../../components/TextBox';
-
 import { ReactNode } from 'react';
+import TextBox from '../../../../components/TextBox';
 import styles from '../../../../style/sampler.module.scss';
 import Switch from '../../../common/components/Switch';
 import { MappingsMetadata } from '../../mappings/fetch';

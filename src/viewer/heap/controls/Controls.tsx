@@ -1,40 +1,26 @@
-import { Dispatch, SetStateAction } from 'react';
-import styles from '../../../style/controls.module.scss';
+import { RefObject } from 'react';
 import ExportButton from '../../common/components/controls/ExportButton';
-import ShowInfoButton from '../../common/components/controls/ShowInfoButton';
-import { MetadataToggle } from '../../common/hooks/useMetadataToggle';
+import ViewerToolbar from '../../common/components/ViewerToolbar';
 import { ExportCallback } from '../../common/logic/export';
 import { HeapMetadata } from '../../proto/spark_pb';
 import HeapTitle from '../HeapTitle';
-import SearchBar from './SearchBar';
 
 export interface ControlsProps {
     metadata: HeapMetadata;
-    metadataToggle: MetadataToggle;
-    searchQuery: string;
-    setSearchQuery: Dispatch<SetStateAction<string>>;
+    /** ref to the sticky top bar, used to offset the sticky section headers */
+    barRef?: RefObject<HTMLDivElement>;
     exportCallback: ExportCallback;
 }
 
 export default function Controls({
     metadata,
-    metadataToggle,
-    searchQuery,
-    setSearchQuery,
+    barRef,
     exportCallback,
 }: ControlsProps) {
     return (
-        <div className={styles.controls}>
+        <ViewerToolbar barRef={barRef}>
             <HeapTitle metadata={metadata} />
-            <ShowInfoButton
-                metadata={metadata}
-                metadataToggle={metadataToggle}
-            />
             <ExportButton exportCallback={exportCallback} />
-            <SearchBar
-                searchQuery={searchQuery}
-                setSearchQuery={setSearchQuery}
-            />
-        </div>
+        </ViewerToolbar>
     );
 }

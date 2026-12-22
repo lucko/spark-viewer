@@ -4,6 +4,9 @@
 
 html {
     background-color: var(--bg-primary);
+    // reserve space for the scrollbar, so the page doesn't shift sideways
+    // when it appears (e.g. once the viewer has loaded)
+    scrollbar-gutter: stable;
 }
 
 body {
@@ -153,5 +156,77 @@ article {
         code {
             color: var(--text-tertiary);
         }
+    }
+}
+
+.viewer-section {
+    --section-header-height: 32px;
+
+    // narrow: the top bar is already tall, so don't stick the headers too
+    @media (max-width: 900px) {
+        --section-header-height: 0px;
+
+        > .viewer-section-bar {
+            position: static;
+        }
+    }
+}
+
+.viewer-section-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    position: sticky;
+    top: var(--controls-height, 60px);
+    z-index: 9;
+    background-color: var(--bg-primary);
+    // covers the gap below, so there's some space under the bar when stuck
+    box-shadow: 0 6px 0 var(--bg-primary);
+
+    + div {
+        margin: 6px 0 12px;
+    }
+
+    select {
+        padding: 4px 30px 4px 10px;
+    }
+}
+
+.viewer-section-header {
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0;
+    font-size: 18px;
+    color: var(--text-secondary);
+    background: none;
+    border-radius: 0;
+
+    &::after {
+        content: '';
+        flex-grow: 1;
+        margin-left: 8px;
+        border-top: 2px solid var(--border-color);
+    }
+
+    &:hover {
+        color: var(--text-white);
+    }
+}
+
+/* small muted "show more / show less" style toggle, e.g. "show all stats" */
+.expand-toggle {
+    display: block;
+    margin: 0 auto;
+    padding: 2px 10px;
+    font-size: 12px;
+    background: none;
+    color: var(--text-muted);
+
+    &:hover {
+        color: var(--text-white);
     }
 }

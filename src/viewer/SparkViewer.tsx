@@ -1,15 +1,10 @@
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
-import {
-    Suspense,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
-} from 'react';
-import TextBox from '../components/TextBox';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import SparkLayout from '../components/SparkLayout';
 import { SelectedFileContext } from '../pages/_app';
+import LoadingMessage from './common/components/LoadingMessage';
+import { ViewerToolbarMessage } from './common/components/ViewerToolbar';
 import { ExportCallback } from './common/logic/export';
 import {
     fetchFromBytebin,
@@ -36,8 +31,12 @@ import {
 } from './proto/spark_pb';
 import SamplerData from './sampler/SamplerData';
 
-const Heap = dynamic(() => import('./heap/Heap'));
-const Sampler = dynamic(() => import('./sampler/components/Sampler'));
+// keep showing the same message while the viewer code loads, rather than a
+// blank page (next/dynamic doesn't trigger Suspense fallbacks)
+const Heap = dynamic(() => import('./heap/Heap'), { loading: LoadingMessage });
+const Sampler = dynamic(() => import('./sampler/components/Sampler'), {
+    loading: LoadingMessage,
+});
 
 export default function SparkViewer() {
     const router = useRouter();
@@ -51,6 +50,7 @@ export default function SparkViewer() {
     const [data, setData] = useState<SamplerData | HeapData | HealthData>();
     const [metadata, setMetadata] = useState<SparkMetadata>();
     const [exportCallback, setExportCallback] = useState<ExportCallback>();
+    const [error, setError] = useState<unknown>();
 
     const fetchUpdatedData = useCallback(
         async (payloadId: string) => {
@@ -75,14 +75,20 @@ export default function SparkViewer() {
         }
 
         (async () => {
+            let result: FetchResult;
             try {
-                let result: FetchResult;
                 if (code !== '_') {
                     result = await fetchFromBytebin(code, router, false);
                 } else {
                     result = await fetchFromFile(selectedFile);
                 }
+            } catch (e) {
+                console.log(e);
+                setStatus(FAILED_DATA);
+                return;
+            }
 
+            try {
                 if (result.exportCallback) {
                     setExportCallback(() => result.exportCallback);
                 }
@@ -93,28 +99,32 @@ export default function SparkViewer() {
                 setStatus(status);
             } catch (e) {
                 console.log(e);
-                setStatus(FAILED_DATA);
+                setError(e);
             }
         })();
     }, [status, setStatus, code, selectedFile, router]);
 
-    switch (status) {
-        case LOADING_DATA:
-            return (
-                <TextBox>
-                    {code === '_' ? 'Loading file...' : 'Downloading...'}
-                </TextBox>
-            );
-        case FAILED_DATA:
-            return (
-                <TextBox extraClassName="loading-error">
-                    Unable to load the data. Perhaps it expired? Are you using a
-                    recent version?
-                </TextBox>
-            );
-        case LOADED_PROFILE_DATA:
-            return (
-                <Suspense fallback={<TextBox>Loading...</TextBox>}>
+    // re-throw during render so that the error page (_error.tsx) shows it
+    if (error) {
+        throw error;
+    }
+
+    // the viewer toolbar (logo, title & theme toggle) replaces the site header
+    return <SparkLayout header={null}>{renderStatus()}</SparkLayout>;
+
+    function renderStatus() {
+        switch (status) {
+            case LOADING_DATA:
+                return <LoadingMessage />;
+            case FAILED_DATA:
+                return (
+                    <ViewerToolbarMessage className="loading-error">
+                        Loading Error - the upload may have expired or the code
+                        may be invalid.
+                    </ViewerToolbarMessage>
+                );
+            case LOADED_PROFILE_DATA:
+                return (
                     <Sampler
                         data={data as SamplerData}
                         fetchUpdatedData={fetchUpdatedData}
@@ -122,30 +132,30 @@ export default function SparkViewer() {
                         setMetadata={setMetadata}
                         exportCallback={exportCallback!}
                     />
-                </Suspense>
-            );
-        case LOADED_HEAP_DATA:
-            return (
-                <Suspense fallback={<TextBox>Loading...</TextBox>}>
+                );
+            case LOADED_HEAP_DATA:
+                return (
                     <Heap
                         data={data as HeapData}
                         metadata={metadata as HeapMetadata}
                         exportCallback={exportCallback!}
                     />
-                </Suspense>
-            );
-        case LOADED_HEALTH_DATA:
-            return (
-                <Suspense fallback={<TextBox>Loading...</TextBox>}>
+                );
+            case LOADED_HEALTH_DATA:
+                return (
                     <Health
                         data={data as HealthData}
                         metadata={metadata as HealthMetadata}
                         setMetadata={setMetadata}
                         exportCallback={exportCallback!}
                     />
-                </Suspense>
-            );
-        default:
-            return <TextBox>Unknown state - this is a bug.</TextBox>;
+                );
+            default:
+                return (
+                    <ViewerToolbarMessage>
+                        Unknown state - this is a bug.
+                    </ViewerToolbarMessage>
+                );
+        }
     }
 }

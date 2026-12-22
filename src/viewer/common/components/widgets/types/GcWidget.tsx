@@ -1,5 +1,6 @@
 import { PlatformStatistics_Gc } from '../../../../proto/spark_pb';
 import { formatNumber } from '../../../util/format';
+import { gcFrequencyColor, gcTimeColor } from '../../../util/thresholds';
 import { Formatter, WidgetFormat } from '../format';
 import Widget from '../Widget';
 import WidgetValue from '../WidgetValue';
@@ -10,58 +11,19 @@ export interface GcWidgetProps {
     label: string;
 }
 
-export default function GcWidget({ gc, title, label }: GcWidgetProps) {
-    let warningLevels = {
-        // if a GC takes > the time in ms
-        time: {
-            red: 150,
-            yellow: 50,
-        },
-        // if the time between GCs is < the time in ms
-        frequency: {
-            red: 10000, // happening on avg every 10 seconds or more
-            yellow: 20000, // happening on avg every 20 seconds or more
-        },
-    };
+export interface GcFormat {
+    label: string;
+    time: Formatter;
+    frequency: Formatter;
+}
 
-    // thresholds taken from aikar/timings
-    // https://github.com/aikar/timings/blob/master/src/js/ui/ServerInfo.jsx#L20
+/** Short label and colour-coded formatters for a garbage collector. */
+export function gcFormat(name: string): GcFormat {
+    let label = name;
     if (label === 'G1 Young Generation') {
         label = 'G1 Young';
-        warningLevels = {
-            time: {
-                red: 150,
-                yellow: 75,
-            },
-            frequency: {
-                red: 2000, // 2s
-                yellow: 5000, // 5s
-            },
-        };
     } else if (label === 'G1 Old Generation') {
         label = 'G1 Old';
-        warningLevels = {
-            time: {
-                red: 50,
-                yellow: 30,
-            },
-            frequency: {
-                // always show an old gen as red
-                red: 10000000000,
-                yellow: 0,
-            },
-        };
-    } else if (label === 'ZGC') {
-        warningLevels = {
-            time: {
-                red: 15,
-                yellow: 10,
-            },
-            frequency: {
-                red: 500, // 0.5s
-                yellow: 2000, // 2s
-            },
-        };
     } else if (label.startsWith('Shenandoah ')) {
         // 'Shenandoah Pauses' => 'Shen Pauses'
         // 'Shenandoah Cycles' => 'Shen Cycles'
@@ -69,32 +31,14 @@ export default function GcWidget({ gc, title, label }: GcWidgetProps) {
     }
 
     const timeFormatter: Formatter = {
-        color: value => {
-            if (value > warningLevels.time.red) {
-                return WidgetFormat.colors.red;
-            } else if (value > warningLevels.time.yellow) {
-                return WidgetFormat.colors.yellow;
-            } else {
-                return WidgetFormat.colors.green;
-            }
-        },
+        color: value => gcTimeColor(name, value),
         format: value => {
             return formatNumber(value) + 'ms';
         },
     };
 
     const freqFormatter: Formatter = {
-        color: value => {
-            if (value === 0) {
-                return WidgetFormat.colors.green;
-            } else if (value < warningLevels.frequency.red) {
-                return WidgetFormat.colors.red;
-            } else if (value < warningLevels.frequency.yellow) {
-                return WidgetFormat.colors.yellow;
-            } else {
-                return WidgetFormat.colors.green;
-            }
-        },
+        color: value => gcFrequencyColor(name, value),
         format: value => {
             if (value < 1000) {
                 return (
@@ -124,8 +68,13 @@ export default function GcWidget({ gc, title, label }: GcWidgetProps) {
         },
     };
 
+    return { label, time: timeFormatter, frequency: freqFormatter };
+}
+
+export default function GcWidget({ gc, title, label }: GcWidgetProps) {
+    const format = gcFormat(label);
     return (
-        <Widget title="GC" label={label + ', ' + title}>
+        <Widget title="GC" label={format.label + ', ' + title}>
             <WidgetValue
                 value={gc.total}
                 label="total"
@@ -134,12 +83,12 @@ export default function GcWidget({ gc, title, label }: GcWidgetProps) {
             <WidgetValue
                 value={gc.avgTime}
                 label="avg time"
-                formatter={timeFormatter}
+                formatter={format.time}
             />
             <WidgetValue
                 value={gc.avgFrequency}
                 label="avg freq"
-                formatter={freqFormatter}
+                formatter={format.frequency}
             />
         </Widget>
     );

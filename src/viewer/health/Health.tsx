@@ -1,8 +1,11 @@
+import { CSSProperties, useMemo, useRef } from 'react';
 import Notice from '../common/components/Notice';
-import WidgetsAndMetadata from '../common/components/WidgetsAndMetadata';
-import { useAlwaysOpenMetadataToggle } from '../common/hooks/useMetadataToggle';
+import ViewerTabContent from '../common/components/ViewerTabContent';
+import { getViewerTabs } from '../common/components/ViewerTabs';
+import useElementHeight from '../common/hooks/useElementHeight';
 import useSocketClient from '../common/hooks/useSocketClient';
 import useToggle from '../common/hooks/useToggle';
+import useViewerSections from '../common/hooks/useViewerSections';
 import { ExportCallback } from '../common/logic/export';
 import { HealthMetadata } from '../proto/spark_pb';
 import Controls from './components/controls/Controls';
@@ -23,7 +26,10 @@ export default function Health({
     setMetadata,
     exportCallback,
 }: HealthProps) {
-    const metadataToggle = useAlwaysOpenMetadataToggle();
+    const tabs = useMemo(() => getViewerTabs(metadata), [metadata]);
+    const sections = useViewerSections(false);
+    const controlsRef = useRef<HTMLDivElement>(null);
+    const controlsHeight = useElementHeight(controlsRef);
     const [showSocketInfo, setShowSocketInfo] = useToggle(
         'prefShowSocket',
         false
@@ -39,21 +45,29 @@ export default function Health({
     });
 
     return (
-        <div>
-            <Notice />
+        <div
+            style={
+                {
+                    '--controls-height': `${controlsHeight ?? 60}px`,
+                } as CSSProperties
+            }
+        >
             <Controls
                 metadata={metadata}
                 exportCallback={exportCallback}
                 socket={socket}
                 showSocketInfo={showSocketInfo}
                 setShowSocketInfo={setShowSocketInfo}
+                barRef={controlsRef}
             />
+            <Notice />
             {showSocketInfo && socket.socket.socket && (
                 <SocketInfo socket={socket} />
             )}
-            <WidgetsAndMetadata
+            <ViewerTabContent
+                tabs={tabs}
+                sections={sections}
                 metadata={metadata}
-                metadataToggle={metadataToggle}
             />
         </div>
     );

@@ -1,7 +1,6 @@
 import { faCloud } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import TextBox from '../../../../components/TextBox';
-
 import styles from '../../../../style/sampler.module.scss';
 import { SocketBinding } from '../../hooks/useSocketBindings';
 

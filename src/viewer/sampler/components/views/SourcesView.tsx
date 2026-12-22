@@ -1,13 +1,14 @@
 import { Dispatch, SetStateAction, useContext, useState } from 'react';
 import TextBox from '../../../../components/TextBox';
+import { sourceNoun } from '../../../common/util/metadata';
 import SourceThreadVirtualNode from '../../node/SourceThreadVirtualNode';
 import SamplerData from '../../SamplerData';
 import {
     SourcesViewData,
     SourceViewData,
 } from '../../worker/SourceViewGenerator';
-import { LabelModeContext, MetadataContext } from '../SamplerContext';
 import BaseNode from '../tree/BaseNode';
+import { LabelModeContext, MetadataContext } from '../tree/SamplerTreeContext';
 import LabelModeButton from './button/LabelModeButton';
 import MergeModeButton from './button/MergeModeButton';
 import SourcesViewHeader from './header/SourcesViewHeader';
@@ -86,7 +87,7 @@ const SourceSection = ({ data, viewData }: SourceSectionProps) => {
             {threads.map(thread => (
                 <BaseNode
                     parents={[]}
-                    node={new SourceThreadVirtualNode(data, thread)}
+                    node={new SourceThreadVirtualNode(data, thread, source)}
                     key={thread.name}
                 />
             ))}
@@ -108,18 +109,14 @@ const OtherSourcesSection = ({ alreadyShown }: { alreadyShown: string[] }) => {
         return null;
     }
 
-    const sourceNoun = ['Fabric', 'Forge', 'NeoForge'].includes(
-        metadata?.platform?.name!
-    )
-        ? 'mods'
-        : 'plugins';
+    const sourceNounPlural = sourceNoun(metadata?.platform?.name).plural;
 
     return (
         <div className="other-sources">
             <h2>Other</h2>
             <p>
-                The following other {sourceNoun} are installed, but didn&apos;t
-                show up in this profile. Yay!
+                The following other {sourceNounPlural} are installed, but
+                didn&apos;t show up in this profile. Yay!
             </p>
             <ul>
                 {otherSources.map(({ name, version }) => (

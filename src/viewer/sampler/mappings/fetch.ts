@@ -1,11 +1,7 @@
 import { env } from '../../../env';
 
 export type MappingsInfoType =
-    | 'bukkit-mojang'
-    | 'bukkit'
-    | 'mcp'
-    | 'yarn'
-    | 'vanilla';
+    'bukkit-mojang' | 'bukkit' | 'mcp' | 'yarn' | 'vanilla';
 
 export interface MappingsMetadata {
     auto: Record<string, string>;

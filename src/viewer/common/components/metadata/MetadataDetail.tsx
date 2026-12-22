@@ -1,13 +1,20 @@
-import { faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+    faEllipsisH,
+    faFlag,
+    faGavel,
+    faGlobeEurope,
+    faMemory,
+    faNetworkWired,
+    faPuzzlePiece,
+    faServer,
+    faSlidersH,
+} from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useMemo, useState } from 'react';
 import { SparkMetadata } from '../../../proto/guards';
 import { PlatformMetadata_Type } from '../../../proto/spark_pb';
-import {
-    detectOnlineMode,
-    objectMap,
-    unwrapSamplerMetadata,
-} from '../../util/metadata';
+import { detectOnlineMode, objectMap, sourceNoun } from '../../util/metadata';
 import ExtraPlatformMetadata from './tabs/ExtraPlatformMetadata';
 import GameRules from './tabs/GameRules';
 import JvmStartupArgs from './tabs/JvmStartupArgs';
@@ -17,6 +24,18 @@ import PlatformStatistics from './tabs/PlatformStatistics';
 import PluginsModsList from './tabs/PluginsModsList';
 import ServerConfigurations from './tabs/ServerConfigurations';
 import WorldStatistics from './tabs/WorldStatistics';
+
+const TAB_ICONS: Record<string, IconDefinition> = {
+    'Platform': faServer,
+    'Memory': faMemory,
+    'Network': faNetworkWired,
+    'JVM Flags': faFlag,
+    'Configurations': faSlidersH,
+    'World': faGlobeEurope,
+    'Misc': faEllipsisH,
+    'Game Rules': faGavel,
+    'Plugins/Mods': faPuzzlePiece,
+};
 
 interface MetadataDetailProps {
     metadata: SparkMetadata;
@@ -62,8 +81,9 @@ export default function MetadataDetail({ metadata }: MetadataDetailProps) {
         }
     }, [extraPlatformMetadata]);
 
-    const { runningTime, numberOfTicks, numberOfIncludedTicks, samplerEngine } =
-        unwrapSamplerMetadata(metadata);
+    const sourceNounPlural = sourceNoun(platform?.name).plural;
+    const sourcesLabel =
+        sourceNounPlural[0].toUpperCase() + sourceNounPlural.substring(1);
 
     const [view, setView] = useState('Platform');
     const views: Record<string, () => boolean> = {
@@ -86,31 +106,23 @@ export default function MetadataDetail({ metadata }: MetadataDetailProps) {
 
     return (
         <div className="metadata-detail">
-            <div className="header">
-                <h2>
-                    <FontAwesomeIcon icon={faInfoCircle} /> Metadata
-                </h2>
-                <p>
-                    The panel below shows metadata/information about the
-                    platform, system, and world. You can switch between
-                    different views using the buttons below.
-                </p>
-            </div>
-
-            <div className="metadata-detail-controls">
+            <div className="metadata-detail-controls" role="tablist">
                 {Object.entries(views).map(([name, func]) => {
                     return (
                         func() && (
-                            <div
+                            <button
                                 key={name}
+                                role="tab"
+                                aria-selected={view === name}
                                 onClick={() => setView(name)}
                                 className={
                                     'textbox' +
                                     (view === name ? ' toggled' : '')
                                 }
                             >
-                                {name}
-                            </div>
+                                <FontAwesomeIcon icon={TAB_ICONS[name]} />
+                                {name === 'Plugins/Mods' ? sourcesLabel : name}
+                            </button>
                         )
                     );
                 })}
@@ -119,15 +131,9 @@ export default function MetadataDetail({ metadata }: MetadataDetailProps) {
             <div className="metadata-detail-content textbox">
                 {view === 'Platform' ? (
                     <PlatformStatistics
-                        platform={platform!}
-                        platformStatistics={platformStatistics!}
-                        systemStatistics={systemStatistics}
+                        metadata={metadata}
                         platformType={platformType}
                         onlineMode={onlineMode}
-                        runningTime={runningTime}
-                        numberOfTicks={numberOfTicks}
-                        numberOfIncludedTicks={numberOfIncludedTicks}
-                        engine={samplerEngine}
                     />
                 ) : view === 'Memory' ? (
                     <MemoryStatistics
@@ -152,6 +158,7 @@ export default function MetadataDetail({ metadata }: MetadataDetailProps) {
                     />
                 ) : view === 'Plugins/Mods' ? (
                     <PluginsModsList
+                        title={sourcesLabel}
                         plugins={Object.values(metadata.sources || {})}
                         dataPacks={platformStatistics?.world?.dataPacks || []}
                     />

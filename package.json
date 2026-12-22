@@ -15,7 +15,6 @@
         "@fortawesome/fontawesome-svg-core": "^6.7.2",
         "@fortawesome/free-solid-svg-icons": "^6.7.2",
         "@fortawesome/react-fontawesome": "^0.2.2",
-        "@lucko/react-flame-graph": "1.4.1",
         "@protobuf-ts/plugin": "^2.9.4",
         "@t3-oss/env-nextjs": "^0.11.1",
         "base64-arraybuffer": "^1.0.2",
@@ -40,14 +39,14 @@
     },
     "devDependencies": {
         "@svgr/webpack": "^8.1.0",
+        "@trivago/prettier-plugin-sort-imports": "^7.0.0",
         "@types/node": "^22.0.0",
         "@types/react": "^18.2.0",
         "@types/react-dom": "^18.2.0",
         "@types/react-window": "^2.0.0",
         "eslint": "^9.18.0",
         "eslint-config-next": "^15.5.18",
-        "prettier": "^3.4.2",
-        "prettier-plugin-organize-imports": "^4.1.0",
+        "prettier": "^3.10.3",
         "typescript": "^5.7.3"
     },
     "resolutions": {

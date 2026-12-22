@@ -1,6 +1,6 @@
-import { Dispatch, SetStateAction } from 'react';
-import styles from '../../../../style/controls.module.scss';
+import { Dispatch, RefObject, SetStateAction } from 'react';
 import ExportButton from '../../../common/components/controls/ExportButton';
+import ViewerToolbar from '../../../common/components/ViewerToolbar';
 import { ExportCallback } from '../../../common/logic/export';
 import { HealthMetadata } from '../../../proto/spark_pb';
 import HealthTitle from '../../HealthTitle';
@@ -9,6 +9,8 @@ import LastUpdateSpinner from './LastUpdateSpinner';
 
 export interface ControlsProps {
     metadata: HealthMetadata;
+    /** ref to the sticky top bar, used to offset the sticky section headers */
+    barRef?: RefObject<HTMLDivElement>;
     exportCallback: ExportCallback;
     socket: SocketBinding;
     showSocketInfo: boolean;
@@ -17,13 +19,14 @@ export interface ControlsProps {
 
 export default function Controls({
     metadata,
+    barRef,
     exportCallback,
     socket,
     showSocketInfo,
     setShowSocketInfo,
 }: ControlsProps) {
     return (
-        <div className={styles.controls}>
+        <ViewerToolbar barRef={barRef}>
             <HealthTitle metadata={metadata} />
             <ExportButton exportCallback={exportCallback} />
             <LastUpdateSpinner
@@ -31,6 +34,6 @@ export default function Controls({
                 showSocketInfo={showSocketInfo}
                 setShowSocketInfo={setShowSocketInfo}
             />
-        </div>
+        </ViewerToolbar>
     );
 }

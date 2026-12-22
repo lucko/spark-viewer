@@ -1,31 +1,164 @@
 .controls {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 10px;
     padding: 10px 0;
-    flex-wrap: wrap;
-    flex-basis: 1;
     position: sticky;
     top: 0;
     background-color: var(--bg-primary);
     z-index: 10;
 
-    > div,
-    > input {
-        flex-grow: 1;
-        flex-shrink: 1;
-        height: 40px;
-    }
-
     :global {
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+
+            > div,
+            > input {
+                flex-grow: 1;
+                flex-shrink: 1;
+                height: 40px;
+            }
+
+            > .segmented-toggle {
+                flex-grow: 0;
+                flex-shrink: 0;
+            }
+
+            // the title shares the row with the logo & buttons, wrapping its
+            // pieces onto more lines (rather than pushing the buttons down)
+            > .title {
+                flex: 2 1 0;
+                min-width: 0;
+                height: auto;
+
+                // narrow: put the title on its own row below them instead
+                @media (max-width: 900px) {
+                    order: 1;
+                    flex-basis: 100%;
+                }
+            }
+        }
+
         .textbox {
             padding: 0;
             margin: 0;
         }
 
+        // same look as the logo in the site header (no hover effect)
+        .viewer-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+            height: 40px;
+            padding: 0 12px 0 6px;
+            border: 0;
+            border-radius: 5px;
+            background-color: var(--bg-secondary);
+            color: var(--text-white);
+            font-size: 14pt;
+        }
+
+        // narrow: the title moves to its own row, so keep the buttons right
+        @media (max-width: 900px) {
+            .viewer-logo {
+                margin-right: auto;
+            }
+        }
+
+        .segmented-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .segmented-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 14px;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+
+            &:hover {
+                color: var(--text-white);
+            }
+
+            &.toggled {
+                color: var(--text-white);
+                box-shadow: inset 0 -3px 0 var(--border-light);
+            }
+        }
+
+        .flame-controls {
+            flex-grow: 2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 12px;
+            min-width: 0;
+            font-size: 100%;
+            letter-spacing: normal;
+
+            .flame-controls-label {
+                color: var(--text-muted);
+            }
+
+            .flame-controls-root {
+                color: var(--text-white);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            select {
+                height: 30px;
+                padding: 0 28px 0 8px;
+                background-color: var(--bg-tertiary);
+                color: var(--text-white);
+                max-width: 50%;
+            }
+
+            .flame-controls-reset {
+                background-color: var(--bg-tertiary);
+                padding: 4px 10px;
+                white-space: nowrap;
+
+                &:hover {
+                    color: var(--text-white);
+                }
+            }
+        }
+
+        .segmented-toggle {
+            gap: 0;
+
+            > .segmented-button {
+                border-radius: 0;
+
+                &:first-child {
+                    border-radius: 5px 0 0 5px;
+                }
+
+                &:last-child {
+                    border-radius: 0 5px 5px 0;
+                }
+
+                & + .segmented-button {
+                    border-left: 1px solid var(--bg-primary);
+                }
+            }
+        }
+
         .button {
             max-width: 40px;
             width: 40px;
+            height: 40px;
+            background-color: var(--bg-secondary);
             cursor: pointer;
             user-select: none;
             display: flex;
@@ -42,31 +175,40 @@
             }
         }
 
-        .sources-view-button {
-            justify-content: space-around;
-            max-width: 150px;
-            width: unset;
-            padding: 0 3px;
-        }
-
         .title {
-            text-align: center;
-            flex-grow: 2;
-            vertical-align: middle;
+            --title-gap: 48px;
             display: flex;
+            flex-wrap: wrap;
+            align-items: center;
             justify-content: center;
-            flex-direction: column;
-
+            gap: 4px var(--title-gap);
+            padding: 4px 10px;
+            box-sizing: border-box;
             min-height: 40px;
-            height: fit-content;
 
             > span {
-                padding: 5px;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
             }
 
-            img {
-                vertical-align: top;
-                padding-right: 3px;
+            @media (min-width: 701px) {
+                > span + span {
+                    position: relative;
+
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        top: calc(50% - 10px);
+                        height: 20px;
+                        left: calc(var(--title-gap) / -2 - 1px);
+                        border-left: 2px solid var(--border-color);
+                    }
+                }
+            }
+
+            @media (max-width: 1100px) {
+                --title-gap: 24px;
             }
         }
 
@@ -84,6 +226,54 @@
 
             > div > div {
                 top: 0px !important;
+            }
+        }
+    }
+}
+
+/* the heap table scrolls inside itself, so its toolbar doesn't need to stick */
+.heapToolbar {
+    position: static;
+
+    :global {
+        .match-count {
+            flex: 0 0 auto;
+            align-self: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+    }
+}
+
+/* the call tree / flame graph toolbar: sticks directly below the top bar */
+.profilerToolbar {
+    top: calc(var(--controls-height, 60px) + var(--section-header-height, 0px));
+    z-index: 8;
+    padding-top: 6px;
+
+    :global {
+        .controls-row {
+            flex-wrap: nowrap;
+
+            // on narrow screens, let search / thread picker drop to a new line
+            @media (max-width: 900px) {
+                flex-wrap: wrap;
+            }
+        }
+
+        .searchbar {
+            min-width: 120px;
+        }
+
+        .flame-controls {
+            flex: 1 1 0;
+
+            // the thread picker fills the rest of the toolbar
+            select {
+                flex: 1 1 auto;
+                min-width: 0;
+                max-width: none;
+                text-overflow: ellipsis;
             }
         }
     }

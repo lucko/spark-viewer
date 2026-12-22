@@ -1,137 +1,519 @@
 import {
-    PlatformMetadata,
-    PlatformStatistics as PlatformStatisticsProto,
+    faCoffee,
+    faMicrochip,
+    faServer,
+    faStopwatch,
+    IconDefinition,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Fragment, ReactNode } from 'react';
+import { isSamplerMetadata, SparkMetadata } from '../../../../proto/guards';
+import {
+    HealthMetadata,
+    HeapMetadata,
+    SamplerMetadata,
+    SamplerMetadata_DataAggregator_ThreadGrouper,
+    SamplerMetadata_DataAggregator_Type,
     SamplerMetadata_SamplerEngine,
-    SystemStatistics as SystemStatisticsProto,
+    SamplerMetadata_SamplerMode,
+    SamplerMetadata_ThreadDumper,
+    SamplerMetadata_ThreadDumper_Type,
+    SystemStatistics,
 } from '../../../../proto/spark_pb';
-import { formatDuration } from '../../../util/format';
+import {
+    formatBytes,
+    formatBytesShort,
+    formatDate,
+    formatDuration,
+} from '../../../util/format';
+import { sourceNoun } from '../../../util/metadata';
+import { diskColor, memoryColor } from '../../../util/thresholds';
+import Avatar from '../../Avatar';
 
 export interface PlatformStatisticsProps {
-    platform: PlatformMetadata;
-    platformStatistics: PlatformStatisticsProto;
-    systemStatistics?: SystemStatisticsProto;
+    metadata: SparkMetadata;
     platformType: string;
     onlineMode?: string;
-    runningTime?: number;
-    numberOfTicks?: number;
-    numberOfIncludedTicks?: number;
-    engine?: SamplerMetadata_SamplerEngine;
 }
 
 export default function PlatformStatistics({
-    platform,
-    platformStatistics,
-    systemStatistics,
+    metadata,
     platformType,
     onlineMode,
-    runningTime,
-    numberOfTicks,
-    numberOfIncludedTicks,
-    engine,
 }: PlatformStatisticsProps) {
+    const { platform, platformStatistics, systemStatistics } = metadata;
+
     return (
-        <>
-            <p>
-                The {platformType === 'application' ? 'system' : 'platform'} is
-                a <span>{platform.brand || platform.name}</span> {platformType}{' '}
-                running {platformType === 'application' ? 'spark' : ''} version
-                &quot;
-                <span>{platform.version}</span>&quot;.
-            </p>
-            {platform.minecraftVersion && (
-                <p>
-                    The detected Minecraft version is &quot;
-                    <span>{platform.minecraftVersion}</span>&quot;.
-                </p>
-            )}
-            {onlineMode && (
-                <p>
-                    The {platformType} is running in <span>{onlineMode}</span>.
-                </p>
-            )}
-            {platformStatistics?.playerCount > 0 && (
-                <p>
-                    The {platformType} had a player count of{' '}
-                    <span>{platformStatistics.playerCount}</span> when the
-                    profile completed.
-                </p>
-            )}
-            {!!systemStatistics && (
-                <SystemStatistics systemStatistics={systemStatistics} />
-            )}
-            {runningTime && (
-                <p>
-                    The profiler{' '}
-                    {engine ? (
-                        <>
-                            (engine{' '}
-                            <span>
-                                {engine == SamplerMetadata_SamplerEngine.ASYNC
-                                    ? 'async'
-                                    : 'java'}
-                            </span>
-                            ){' '}
-                        </>
-                    ) : (
-                        ''
-                    )}
-                    was running for <span>{formatDuration(runningTime)}</span>
-                    {!!numberOfTicks && (
-                        <>
-                            {' '}
-                            (<span>{numberOfTicks}</span> ticks)
-                        </>
-                    )}
-                    .
-                    {!!numberOfIncludedTicks && (
-                        <>
-                            {' '}
-                            <span>{numberOfIncludedTicks}</span> ticks exceeded
-                            the &#39;only ticks over&#39; threshold.
-                        </>
-                    )}
-                </p>
-            )}
-        </>
+        <div className="platform">
+            <div className="platform-cards">
+                <ServerCard
+                    metadata={metadata}
+                    platformType={platformType}
+                    onlineMode={onlineMode}
+                />
+                {systemStatistics && (
+                    <SystemCard systemStatistics={systemStatistics} />
+                )}
+                {systemStatistics && (
+                    <JavaCard
+                        systemStatistics={systemStatistics}
+                        platformStatistics={platformStatistics}
+                    />
+                )}
+                {isSamplerMetadata(metadata) ? (
+                    <ProfileCard metadata={metadata} />
+                ) : (
+                    <ReportCard metadata={metadata} />
+                )}
+            </div>
+        </div>
     );
 }
 
-interface SystemStatisticsProps {
-    systemStatistics: SystemStatisticsProto;
-}
+const ServerCard = ({
+    metadata,
+    platformType,
+    onlineMode,
+}: PlatformStatisticsProps) => {
+    const { platform, platformStatistics, sources } = metadata;
+    const isApplication = platformType === 'application';
+    const worlds = platformStatistics?.world?.worlds ?? [];
+    const chunkCount = worlds
+        .flatMap(world => world.regions)
+        .reduce((count, region) => count + region.chunks.length, 0);
 
-const SystemStatistics = ({ systemStatistics }: SystemStatisticsProps) => {
     return (
-        <>
-            <p>
-                The system is running <span>{systemStatistics.os!.name}</span> (
-                <span>{systemStatistics.os!.arch}</span>) version &quot;
-                <span>{systemStatistics.os!.version}</span>&quot; and has{' '}
-                <span>{systemStatistics.cpu!.threads}</span> CPU threads
-                available.
-            </p>
-            {systemStatistics.cpu!.modelName && (
-                <p>
-                    The CPU is described as an{' '}
-                    <span>{systemStatistics.cpu!.modelName}</span>.
-                </p>
-            )}
-            <p>
-                The process is using Java{' '}
-                <span>{systemStatistics.java!.version}</span> (
-                <span>{systemStatistics.java!.vendorVersion}</span> from{' '}
-                <span>{systemStatistics.java!.vendor}</span>).
-                {systemStatistics.jvm?.name && (
-                    <>
-                        {' '}
-                        The JVM is a <span>{systemStatistics.jvm?.name}</span>.
-                    </>
-                )}
-            </p>
-            <p>
-                The current process uptime is{' '}
-                <span>{formatDuration(systemStatistics.uptime)}</span>.
-            </p>
-        </>
+        <InfoCard
+            title={isApplication ? 'Application' : capitalize(platformType)}
+            icon={faServer}
+            rows={[
+                {
+                    label: isApplication ? 'Application' : 'Platform',
+                    value: platform?.brand || platform?.name,
+                },
+                { label: 'Minecraft', value: platform?.minecraftVersion },
+                {
+                    label: 'Players',
+                    value: ifPositive(
+                        platformStatistics?.playerCount
+                    )?.toLocaleString(),
+                },
+                {
+                    label: 'Uptime',
+                    value: formatPositiveDuration(serverUptime(metadata)),
+                },
+                {
+                    label: isApplication ? 'spark version' : 'Version',
+                    value: platform?.version,
+                },
+                { label: 'Mode', value: onlineMode },
+                {
+                    label: capitalize(sourceNoun(platform?.name).plural),
+                    value: ifPositive(
+                        Object.keys(sources ?? {}).length
+                    )?.toLocaleString(),
+                },
+                {
+                    label: 'Worlds',
+                    value: ifPositive(worlds.length)?.toLocaleString(),
+                },
+                {
+                    label: 'Entities',
+                    value: ifPositive(
+                        platformStatistics?.world?.totalEntities
+                    )?.toLocaleString(),
+                },
+                {
+                    label: 'Chunks',
+                    value: ifPositive(chunkCount)?.toLocaleString(),
+                },
+            ]}
+        />
     );
 };
+
+const SystemCard = ({
+    systemStatistics: { os, cpu, memory, disk },
+}: {
+    systemStatistics: SystemStatistics;
+}) => (
+    <InfoCard
+        title="System"
+        icon={faMicrochip}
+        rows={[
+            {
+                label: 'OS',
+                value:
+                    os &&
+                    joinParts(
+                        stripUndecodableChars(os.name),
+                        !!os.arch && `(${os.arch})`
+                    ),
+            },
+            { label: 'OS version', value: os?.version },
+            { label: 'CPU', value: cpu?.modelName },
+            { label: 'CPU threads', value: ifPositive(cpu?.threads) },
+            {
+                label: 'Memory',
+                value: hasTotal(memory?.physical) && (
+                    <CapacityUsage
+                        capacity={memory.physical}
+                        color={memoryColor}
+                    />
+                ),
+            },
+            {
+                label: 'Swap',
+                value: hasTotal(memory?.swap) && (
+                    <CapacityUsage capacity={memory.swap} color={memoryColor} />
+                ),
+            },
+            {
+                label: 'Disk',
+                value: hasTotal(disk) && (
+                    <CapacityUsage capacity={disk} color={diskColor} />
+                ),
+            },
+        ]}
+    />
+);
+
+const JavaCard = ({
+    systemStatistics,
+    platformStatistics,
+}: {
+    systemStatistics: SystemStatistics;
+    platformStatistics: SparkMetadata['platformStatistics'];
+}) => {
+    const { java, jvm, uptime } = systemStatistics;
+    const heapMax = ifPositive(platformStatistics?.memory?.heap?.max);
+    const gcNames = [
+        ...Object.keys(platformStatistics?.gc ?? {}),
+        ...Object.keys(systemStatistics.gc ?? {}),
+    ];
+
+    return (
+        <InfoCard
+            title="Java"
+            icon={faCoffee}
+            rows={[
+                { label: 'Version', value: java?.version },
+                {
+                    label: 'Vendor',
+                    value:
+                        java &&
+                        [java.vendor, java.vendorVersion]
+                            .filter(isKnown)
+                            .join(', '),
+                },
+                { label: 'JVM', value: jvm?.name },
+                { label: 'GC', value: detectGc(gcNames) },
+                { label: 'Max heap', value: heapMax && formatBytes(heapMax) },
+                { label: 'Uptime', value: formatPositiveDuration(uptime) },
+            ]}
+        />
+    );
+};
+
+const ProfileCard = ({ metadata }: { metadata: SamplerMetadata }) => {
+    const {
+        startTime,
+        endTime,
+        interval,
+        samplerMode,
+        samplerEngine,
+        samplerEngineVersion,
+        threadDumper,
+        dataAggregator,
+        numberOfTicks,
+        comment,
+    } = metadata;
+
+    const isAllocation = samplerMode === SamplerMetadata_SamplerMode.ALLOCATION;
+    const isLock = samplerMode === SamplerMetadata_SamplerMode.LOCK;
+    const isTicked =
+        dataAggregator?.type === SamplerMetadata_DataAggregator_Type.TICKED;
+    const tickThreshold = isTicked
+        ? ifPositive(dataAggregator?.tickLengthThreshold)
+        : undefined;
+
+    return (
+        <InfoCard
+            title="Profile"
+            icon={faStopwatch}
+            rows={[
+                {
+                    label: 'Started by',
+                    value: metadata.user?.name && (
+                        <UserAvatar
+                            user={metadata.user}
+                            platform={metadata.platform}
+                        />
+                    ),
+                },
+                { label: 'Started', value: formatPositiveDate(startTime) },
+                {
+                    label: 'Duration',
+                    value:
+                        ifPositive(startTime) &&
+                        endTime > startTime &&
+                        formatDuration(endTime - startTime),
+                },
+                { label: 'Mode', value: describeSamplerMode(samplerMode) },
+                {
+                    label: 'Engine',
+                    // 0 (java) is also the proto default for older profiles
+                    // that never recorded an engine, so it can't be shown
+                    // reliably
+                    value:
+                        samplerEngine === SamplerMetadata_SamplerEngine.ASYNC &&
+                        joinParts('async', samplerEngineVersion),
+                },
+                {
+                    label: isLock ? 'Threshold' : 'Interval',
+                    value:
+                        ifPositive(interval) &&
+                        (isAllocation
+                            ? formatBytesShort(interval)
+                            : `${interval / 1000}ms`),
+                },
+                {
+                    label: 'Threads',
+                    value: threadDumper && describeThreads(threadDumper),
+                },
+                {
+                    label: 'Grouping',
+                    value:
+                        dataAggregator &&
+                        THREAD_GROUPER_NAMES[dataAggregator.threadGrouper],
+                },
+                {
+                    label: 'Tick threshold',
+                    value: tickThreshold && `>= ${tickThreshold / 1000}ms`,
+                },
+                {
+                    label: 'Ticks',
+                    value: ifPositive(numberOfTicks)?.toLocaleString(),
+                },
+                {
+                    label: 'Ticks over threshold',
+                    value: ifPositive(
+                        dataAggregator?.numberOfIncludedTicks
+                    )?.toLocaleString(),
+                },
+                { label: 'Comment', value: comment },
+            ]}
+        />
+    );
+};
+
+const ReportCard = ({
+    metadata,
+}: {
+    metadata: HealthMetadata | HeapMetadata;
+}) => (
+    <InfoCard
+        title="Report"
+        icon={faStopwatch}
+        rows={[
+            {
+                label: 'Created by',
+                value: metadata.user?.name && (
+                    <UserAvatar
+                        user={metadata.user}
+                        platform={metadata.platform}
+                    />
+                ),
+            },
+            {
+                label: 'Created',
+                value: formatPositiveDate(metadata.generatedTime),
+            },
+        ]}
+    />
+);
+
+interface Row {
+    label: string;
+    value: ReactNode;
+}
+
+const InfoCard = ({
+    title,
+    icon,
+    rows,
+}: {
+    title: string;
+    icon: IconDefinition;
+    rows: Row[];
+}) => {
+    const visible = rows.filter(({ value }) => value);
+    if (!visible.length) {
+        return null;
+    }
+    return (
+        <div className="info-card">
+            <h3>
+                <FontAwesomeIcon icon={icon} />
+                {title}
+            </h3>
+            <dl>
+                {visible.map(({ label, value }) => (
+                    <Fragment key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                    </Fragment>
+                ))}
+            </dl>
+        </div>
+    );
+};
+
+const UserAvatar = ({
+    user,
+    platform,
+}: {
+    user: NonNullable<SparkMetadata['user']>;
+    platform: SparkMetadata['platform'];
+}) => (
+    <span className="platform-user">
+        <Avatar user={user} platform={platform} />
+        {user.name}
+    </span>
+);
+
+interface Capacity {
+    used: number;
+    total: number;
+}
+
+const CapacityUsage = ({
+    capacity: { used, total },
+    color,
+}: {
+    capacity: Capacity;
+    color: (fraction: number) => string;
+}) => {
+    const clampedUsed = Math.max(used, 0);
+    const fraction = Math.min(clampedUsed / total, 1);
+    return (
+        <div className="platform-usage">
+            {formatBytes(clampedUsed)} / {formatBytes(total)}
+            <div className="usage-bar thin" aria-hidden>
+                <div
+                    style={{
+                        width: `${fraction * 100}%`,
+                        background: color(fraction),
+                    }}
+                />
+            </div>
+        </div>
+    );
+};
+
+// Some platforms never record when the server started, so the "uptime" is
+// measured from the epoch; a real server uptime can't exceed the JVM's.
+function serverUptime({ platformStatistics, systemStatistics }: SparkMetadata) {
+    const uptime = platformStatistics?.uptime ?? 0;
+    const jvmUptime = systemStatistics?.uptime ?? 0;
+    const slack = 60 * 1000;
+    const oneYear = 365 * 24 * 60 * 60 * 1000;
+    if (jvmUptime > 0 ? uptime > jvmUptime + slack : uptime > oneYear) {
+        return undefined;
+    }
+    return uptime;
+}
+
+const GC_NAMES: [RegExp, string][] = [
+    [/^ZGC (Minor|Major)/, 'ZGC (generational)'],
+    [/^ZGC/, 'ZGC'],
+    [/^Shenandoah/, 'Shenandoah'],
+    [/^G1/, 'G1'],
+    [/^PS /, 'Parallel'],
+    [/ConcurrentMarkSweep|^ParNew/, 'CMS'],
+    [/^(Copy|MarkSweepCompact)$/, 'Serial'],
+    [/^Epsilon/, 'Epsilon'],
+];
+
+export function detectGc(collectorNames: string[]): string | undefined {
+    return GC_NAMES.find(([pattern]) =>
+        collectorNames.some(name => pattern.test(name))
+    )?.[1];
+}
+
+function describeSamplerMode(mode: SamplerMetadata_SamplerMode) {
+    switch (mode) {
+        case SamplerMetadata_SamplerMode.ALLOCATION:
+            return 'Allocation';
+        case SamplerMetadata_SamplerMode.LOCK:
+            return 'Lock contention';
+        default:
+            return 'Execution';
+    }
+}
+
+function describeThreads({
+    type,
+    ids,
+    patterns,
+}: SamplerMetadata_ThreadDumper): string | undefined {
+    switch (type) {
+        case SamplerMetadata_ThreadDumper_Type.ALL:
+            return 'All threads';
+        case SamplerMetadata_ThreadDumper_Type.SPECIFIC:
+            return ids.length
+                ? pluralize(ids.length, 'specific thread')
+                : 'Specific threads';
+        case SamplerMetadata_ThreadDumper_Type.REGEX:
+            return patterns.length
+                ? `Matching ${patterns.join(', ')}`
+                : 'Matching a pattern';
+    }
+}
+
+const THREAD_GROUPER_NAMES: Record<
+    SamplerMetadata_DataAggregator_ThreadGrouper,
+    string
+> = {
+    [SamplerMetadata_DataAggregator_ThreadGrouper.BY_NAME]: 'By thread name',
+    [SamplerMetadata_DataAggregator_ThreadGrouper.BY_POOL]: 'By thread pool',
+    [SamplerMetadata_DataAggregator_ThreadGrouper.AS_ONE]: 'All threads as one',
+};
+
+function hasTotal(capacity: Capacity | undefined): capacity is Capacity {
+    return !!capacity && capacity.total > 0;
+}
+
+function ifPositive(value: number | undefined | null): number | undefined {
+    return typeof value === 'number' && value > 0 ? value : undefined;
+}
+
+function formatPositiveDuration(ms: number | undefined) {
+    const duration = ifPositive(ms);
+    return duration && formatDuration(duration);
+}
+
+function formatPositiveDate(time: number | undefined) {
+    const date = ifPositive(time);
+    return date && formatDate(date).join(' ');
+}
+
+function isKnown(value: string | undefined) {
+    return !!value && value.toLowerCase() !== 'unknown';
+}
+
+function pluralize(count: number, one: string, many = `${one}s`) {
+    return `${count.toLocaleString()} ${count === 1 ? one : many}`;
+}
+
+function joinParts(...parts: (string | undefined | false)[]) {
+    return parts.filter(Boolean).join(' ');
+}
+
+function capitalize(str: string) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function stripUndecodableChars(text: string) {
+    return text.replace(/\uFFFD/g, '').trim();
+}

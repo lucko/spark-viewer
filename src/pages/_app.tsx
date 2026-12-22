@@ -1,9 +1,5 @@
 import '../style/base.scss';
-
 import { config } from '@fortawesome/fontawesome-svg-core';
-
-config.autoAddCss = false;
-
 import { NextPage } from 'next';
 import { AppProps } from 'next/app';
 import Head from 'next/head';
@@ -19,6 +15,8 @@ import {
 import SparkLayout from '../components/SparkLayout';
 import { env } from '../env';
 import useTheme, { ThemeHook } from '../hooks/useTheme';
+
+config.autoAddCss = false;
 
 export interface SelectedFile {
     selectedFile?: File;

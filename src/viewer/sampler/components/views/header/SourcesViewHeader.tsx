@@ -1,28 +1,19 @@
-import { faEye } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useContext } from 'react';
-import { MetadataContext } from '../../SamplerContext';
+import { sourceNoun } from '../../../../common/util/metadata';
+import { MetadataContext } from '../../tree/SamplerTreeContext';
 import { HeaderProps } from './types';
 
 export default function SourcesViewHeader({ children }: HeaderProps) {
     const metadata = useContext(MetadataContext)!;
-    const sourceNoun = ['Fabric', 'Forge', 'NeoForge'].includes(
-        metadata.platform?.name!
-    )
-        ? { singular: 'mod', plural: 'Mods' }
-        : { singular: 'plugin', plural: 'Plugins' };
+    const noun = sourceNoun(metadata.platform?.name);
 
     return (
-        <div className="header">
-            <h2>
-                <FontAwesomeIcon icon={faEye} /> Profiler - {sourceNoun.plural}{' '}
-                View
-            </h2>
-            <p>
+        <div className="header view-header">
+            <p className="view-description">
                 This view shows a filtered representation of the profile broken
-                down by {sourceNoun.singular}.
+                down by {noun.singular}.
             </p>
-            {children}
+            <div className="view-options">{children}</div>
         </div>
     );
 }

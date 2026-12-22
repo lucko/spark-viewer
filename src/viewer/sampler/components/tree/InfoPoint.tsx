@@ -1,6 +1,6 @@
 import { faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { InfoPointsHook, LookupResult } from '../../hooks/useInfoPoints';
+import { InfoPointsHook } from '../../hooks/useInfoPoints';
 import { MappingsResolver } from '../../mappings/resolver';
 import VirtualNode from '../../node/VirtualNode';
 
@@ -11,40 +11,44 @@ export interface InfoPointProps {
 }
 
 export default function InfoPoint({ node, mappings, lookup }: InfoPointProps) {
-    if (!lookup.enabled || !lookup.methods || !lookup.threads) {
+    const description = resolveInfoPoint(node, mappings, lookup);
+    if (!description) {
         return null;
+    }
+
+    return (
+        <span
+            className="infopoint"
+            data-tooltip-id="infopoint-tooltip"
+            data-tooltip-html={description}
+        >
+            <FontAwesomeIcon icon={faInfoCircle} />
+        </span>
+    );
+}
+
+export function resolveInfoPoint(
+    node: VirtualNode,
+    mappings: MappingsResolver,
+    lookup: InfoPointsHook
+): string | undefined {
+    if (!lookup.enabled || !lookup.methods || !lookup.threads) {
+        return undefined;
     }
 
     const details = node.getDetails();
     if (details.type === 'stackTrace') {
         const resolved = mappings.resolve(details);
         if (resolved.type === 'native') {
-            return null;
+            return undefined;
         }
 
         const { className, methodName, packageName } = resolved;
-        const desc = lookup.methods.lookup(
+        return lookup.methods.lookup(
             `${packageName}${className}.${methodName}()`
-        );
-        return <Point desc={desc} />;
+        ).result;
     } else if (details.type === 'thread') {
-        const desc = lookup.threads.lookup(details.name);
-        return <Point desc={desc} />;
+        return lookup.threads.lookup(details.name).result;
     }
-    return null;
+    return undefined;
 }
-
-const Point = ({ desc }: { desc: LookupResult }) => {
-    if (desc.result) {
-        return (
-            <span
-                className="infopoint"
-                data-tooltip-id="infopoint-tooltip"
-                data-tooltip-html={desc.result}
-            >
-                <FontAwesomeIcon icon={faInfoCircle} />
-            </span>
-        );
-    }
-    return null;
-};

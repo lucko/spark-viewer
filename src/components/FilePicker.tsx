@@ -1,6 +1,5 @@
 import classNames from 'classnames';
 import { useDropzone } from 'react-dropzone';
-
 import styles from '../style/homepage.module.scss';
 
 export interface FilePickerProps {

@@ -1,3 +1,5 @@
+import { faClock, faHeartbeat } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Head from 'next/head';
 import Avatar from '../common/components/Avatar';
 import { formatDate } from '../common/util/format';
@@ -20,9 +22,16 @@ export default function HealthTitle({ metadata }: HealthTitleProps) {
                 </title>
             </Head>
             <span>
-                Health Report created by{' '}
+                <FontAwesomeIcon icon={faHeartbeat} />
+                Health Report
+            </span>
+            <span>
                 <Avatar user={user} platform={metadata.platform} />
-                {user?.name} @ {timeStr} {dateStr}
+                {user?.name}
+            </span>
+            <span>
+                <FontAwesomeIcon icon={faClock} />
+                {timeStr} {dateStr}
             </span>
         </div>
     );
