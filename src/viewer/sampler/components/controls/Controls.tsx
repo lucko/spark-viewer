@@ -1,6 +1,6 @@
 import { Dispatch, RefObject, SetStateAction } from 'react';
-import ViewerToolbar from '../../../common/components/ViewerToolbar';
 import ExportButton from '../../../common/components/controls/ExportButton';
+import ViewerToolbar from '../../../common/components/ViewerToolbar';
 import { ExportCallback } from '../../../common/logic/export';
 import { SamplerMetadata } from '../../../proto/spark_pb';
 import { SocketBinding } from '../../hooks/useSocketBindings';

@@ -9,7 +9,8 @@ export default class SourceThreadVirtualNode implements VirtualNode {
 
     constructor(
         private readonly data: SamplerData,
-        readonly node: SourceThreadNode
+        readonly node: SourceThreadNode,
+        readonly source: string
     ) {}
 
     getId(): number | number[] {

@@ -7,8 +7,8 @@ import {
     SourcesViewData,
     SourceViewData,
 } from '../../worker/SourceViewGenerator';
-import { LabelModeContext, MetadataContext } from '../SamplerContext';
 import BaseNode from '../tree/BaseNode';
+import { LabelModeContext, MetadataContext } from '../tree/SamplerTreeContext';
 import LabelModeButton from './button/LabelModeButton';
 import MergeModeButton from './button/MergeModeButton';
 import SourcesViewHeader from './header/SourcesViewHeader';
@@ -87,7 +87,7 @@ const SourceSection = ({ data, viewData }: SourceSectionProps) => {
             {threads.map(thread => (
                 <BaseNode
                     parents={[]}
-                    node={new SourceThreadVirtualNode(data, thread)}
+                    node={new SourceThreadVirtualNode(data, thread, source)}
                     key={thread.name}
                 />
             ))}

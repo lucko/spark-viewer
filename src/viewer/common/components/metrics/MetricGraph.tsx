@@ -208,12 +208,12 @@ CustomTooltip.defaultEvents = VictoryTooltip.defaultEvents;
 
 // x and y are the centre of the flyout, injected by VictoryTooltip
 const TooltipLabel = ({
-                          x = 0,
-                          y = 0,
-                          text,
-                          style,
-                          flyoutWidth,
-                      }: VictoryLabelProps & { flyoutWidth: number }) => {
+    x = 0,
+    y = 0,
+    text,
+    style,
+    flyoutWidth,
+}: VictoryLabelProps & { flyoutWidth: number }) => {
     const lineHeight = 17;
     const padding = 10;
 

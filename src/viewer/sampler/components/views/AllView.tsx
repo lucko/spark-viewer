@@ -1,8 +1,12 @@
 import { Dispatch, SetStateAction, useContext } from 'react';
 import BasicVirtualNode from '../../node/BasicVirtualNode';
 import SamplerData from '../../SamplerData';
-import { LabelModeContext, Reveal, RevealContext } from '../SamplerContext';
 import BaseNode from '../tree/BaseNode';
+import {
+    LabelModeContext,
+    Reveal,
+    RevealContext,
+} from '../tree/SamplerTreeContext';
 import LabelModeButton from './button/LabelModeButton';
 import AllViewHeader from './header/AllViewHeader';
 

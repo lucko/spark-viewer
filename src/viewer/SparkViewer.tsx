@@ -119,7 +119,8 @@ export default function SparkViewer() {
             case FAILED_DATA:
                 return (
                     <ViewerToolbarMessage className="loading-error">
-                        Loading Error - the upload may have expired or the code may be invalid.
+                        Loading Error - the upload may have expired or the code
+                        may be invalid.
                     </ViewerToolbarMessage>
                 );
             case LOADED_PROFILE_DATA:

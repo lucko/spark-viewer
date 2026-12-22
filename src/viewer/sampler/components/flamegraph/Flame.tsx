@@ -1,33 +1,33 @@
 import { MouseEvent, useCallback, useMemo } from 'react';
 import { useContextMenu } from 'react-contexify';
-import { formatBytesShort, formatTime } from '../../../common/util/format';
-import {
-    SamplerMetadata,
-    SamplerMetadata_SamplerMode,
-} from '../../../proto/spark_pb';
+import { SamplerMetadata } from '../../../proto/spark_pb';
+import { InfoPointsHook } from '../../hooks/useInfoPoints';
 import { TimeSelector } from '../../hooks/useTimeSelector';
 import { MappingsResolver } from '../../mappings/resolver';
 import VirtualNode from '../../node/VirtualNode';
 import FlameGraph, { FlameNode } from './FlameGraph';
+import FlameTooltip from './FlameTooltip';
 
 export interface FlameProps {
     flameData: VirtualNode;
+    thread: VirtualNode;
     mappings: MappingsResolver;
     metadata: SamplerMetadata;
     timeSelector: TimeSelector;
     showPackageNames: boolean;
+    infoPoints: InfoPointsHook;
 }
 
 export default function Flame({
     flameData,
+    thread,
     mappings,
     metadata,
     timeSelector,
     showPackageNames,
+    infoPoints,
 }: FlameProps) {
     const getTimeFunction = timeSelector.getTime;
-    const isAlloc =
-        metadata.samplerMode === SamplerMetadata_SamplerMode.ALLOCATION;
 
     const data = useMemo(
         () =>
@@ -36,11 +36,12 @@ export default function Flame({
                 'root:' + frameKey(flameData),
                 mappings,
                 getTimeFunction,
-                isAlloc,
                 showPackageNames
             ),
-        [flameData, mappings, getTimeFunction, isAlloc, showPackageNames]
+        [flameData, mappings, getTimeFunction, showPackageNames]
     );
+
+    const threadTime = getTimeFunction(thread);
 
     const { show } = useContextMenu({ id: 'flame-cm' });
     const onContextMenu = useCallback(
@@ -53,7 +54,21 @@ export default function Flame({
 
     return (
         <div className="flame">
-            <FlameGraph data={data} onContextMenu={onContextMenu} />
+            <FlameGraph
+                data={data}
+                onContextMenu={onContextMenu}
+                renderTooltip={(node, parent) => (
+                    <FlameTooltip
+                        node={node}
+                        parent={parent ?? node.getParents()[0] ?? null}
+                        threadTime={threadTime}
+                        mappings={mappings}
+                        infoPoints={infoPoints}
+                        getTime={getTimeFunction}
+                        samplerMode={metadata.samplerMode}
+                    />
+                )}
+            />
         </div>
     );
 }
@@ -63,7 +78,6 @@ function toFlameNode(
     id: string,
     mappings: MappingsResolver,
     getTimeFunction: TimeSelector['getTime'],
-    isAlloc: boolean,
     showPackageNames: boolean
 ): FlameNode {
     const sortedChildren = node
@@ -85,30 +99,28 @@ function toFlameNode(
             childId,
             mappings,
             getTimeFunction,
-            isAlloc,
             showPackageNames
         );
     });
 
     return {
         id,
-        ...frameLabel(node, mappings, isAlloc, showPackageNames),
+        name: frameName(node, mappings, showPackageNames),
         value: getTimeFunction(node),
         children,
         node,
     };
 }
 
-function frameLabel(
+function frameName(
     node: VirtualNode,
     mappings: MappingsResolver,
-    isAlloc: boolean,
     showPackageNames: boolean
-): { name: string; tooltip?: string } {
+): string {
     const details = node.getDetails();
 
     if (details.type === 'thread') {
-        return { name: details.name };
+        return details.name;
     }
     if (details.type !== 'stackTrace') {
         throw new Error('unknown type: ' + (details as any).type);
@@ -116,7 +128,7 @@ function frameLabel(
 
     const resolved = mappings.resolve(details);
     if (resolved.type === 'native') {
-        return { name: details.methodName + ' (native)' };
+        return details.methodName + ' (native)';
     }
 
     let { className, methodName, packageName } = resolved;
@@ -134,14 +146,7 @@ function frameLabel(
     const obc = /^org\.bukkit\.craftbukkit(?:\.v[0-9R_]+)?\.(.*)$/;
     packageName = simplifyPackageName(packageName, 'obc.', obc);
 
-    const formattedValue = isAlloc
-        ? formatBytesShort(node.getTime())
-        : `${formatTime(node.getTime())}ms`;
-
-    return {
-        name: `${packageName || ''}${className}.${methodName}()`,
-        tooltip: `${details.className}.${details.methodName}() - ${formattedValue}`,
-    };
+    return `${packageName || ''}${className}.${methodName}()`;
 }
 
 /** Identifies a frame among its siblings, independent of the mappings. */

@@ -79,5 +79,4 @@ interface ResolvedMappingsResultNormal {
 }
 
 export type ResolvedMappingsResult =
-    | ResolvedMappingsResultNative
-    | ResolvedMappingsResultNormal;
+    ResolvedMappingsResultNative | ResolvedMappingsResultNormal;

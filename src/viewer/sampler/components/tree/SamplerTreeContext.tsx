@@ -1,10 +1,10 @@
 import { createContext, ReactNode } from 'react';
-import { SamplerMetadata } from '../../proto/spark_pb';
-import { Highlight } from '../hooks/useHighlight';
-import { InfoPointsHook } from '../hooks/useInfoPoints';
-import { SearchQuery } from '../hooks/useSearchQuery';
-import { TimeSelector } from '../hooks/useTimeSelector';
-import { MappingsResolver } from '../mappings/resolver';
+import { SamplerMetadata } from '../../../proto/spark_pb';
+import { Highlight } from '../../hooks/useHighlight';
+import { InfoPointsHook } from '../../hooks/useInfoPoints';
+import { SearchQuery } from '../../hooks/useSearchQuery';
+import { TimeSelector } from '../../hooks/useTimeSelector';
+import { MappingsResolver } from '../../mappings/resolver';
 
 export const MappingsContext = createContext<MappingsResolver | undefined>(
     undefined
@@ -33,7 +33,7 @@ export interface Reveal {
 }
 export const RevealContext = createContext<Reveal | undefined>(undefined);
 
-export default function SamplerContext({
+export default function SamplerTreeContext({
     mappings,
     infoPoints,
     highlighted,

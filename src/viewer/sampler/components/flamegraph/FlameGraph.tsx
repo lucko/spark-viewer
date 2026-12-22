@@ -1,20 +1,22 @@
 import {
     createContext,
     MouseEvent,
+    ReactNode,
     useCallback,
     useContext,
     useMemo,
     useRef,
     useState,
 } from 'react';
+import { Tooltip } from 'react-tooltip';
 import { List, RowComponentProps } from 'react-window';
 import useContainerWidth from '../../../common/hooks/useContainerWidth';
+import useFlameHover from '../../hooks/useFlameHover';
 import VirtualNode from '../../node/VirtualNode';
 
 export interface FlameNode {
     id: string; // unique, and stable across live data updates
     name: string;
-    tooltip?: string;
     value: number;
     children: FlameNode[]; // sorted largest first
     node: VirtualNode;
@@ -23,9 +25,15 @@ export interface FlameNode {
 export interface FlameGraphProps {
     data: FlameNode;
     onContextMenu?: (event: MouseEvent, node: VirtualNode) => void;
+    renderTooltip: (node: VirtualNode, parent: VirtualNode | null) => ReactNode;
 }
 
-export default function FlameGraph({ data, onContextMenu }: FlameGraphProps) {
+export default function FlameGraph({
+    data,
+    onContextMenu,
+    renderTooltip,
+}: FlameGraphProps) {
+    const { hover, onHover, onLeave } = useFlameHover();
     const containerRef = useRef<HTMLDivElement>(null);
     const width = useContainerWidth(containerRef);
 
@@ -43,10 +51,22 @@ export default function FlameGraph({ data, onContextMenu }: FlameGraphProps) {
         setFocusPath(path);
     }, []);
 
+    const hovered = hover && chart.frames.get(hover.id);
+
     const state = useMemo(
         () =>
-            width ? { chart, focus, width, onFocus, onContextMenu } : undefined,
-        [chart, focus, width, onFocus, onContextMenu]
+            width
+                ? {
+                      chart,
+                      focus,
+                      width,
+                      onFocus,
+                      onContextMenu,
+                      onHover,
+                      onLeave,
+                  }
+                : undefined,
+        [chart, focus, width, onFocus, onContextMenu, onHover, onLeave]
     );
 
     // only count rows that are actually drawn (frames narrower than 1px are
@@ -77,6 +97,19 @@ export default function FlameGraph({ data, onContextMenu }: FlameGraphProps) {
                     />
                 </FlameGraphContext.Provider>
             )}
+            <Tooltip
+                className="flame-tooltip"
+                isOpen={!!hovered}
+                position={hover?.position}
+                place={hover?.place}
+                offset={4}
+                imperativeModeOnly
+                noArrow
+                opacity={1}
+            >
+                {hovered &&
+                    renderTooltip(hovered.node, hovered.parent?.node ?? null)}
+            </Tooltip>
         </div>
     );
 }
@@ -102,6 +135,8 @@ interface FlameGraphState {
     width: number;
     onFocus: (frame: Frame) => void;
     onContextMenu?: FlameGraphProps['onContextMenu'];
+    onHover: (event: MouseEvent, id: string) => void;
+    onLeave: () => void;
 }
 
 /**
@@ -119,7 +154,7 @@ const DIMMED = 'brightness(115%) grayscale(50%)';
 const NO_ROW_PROPS = {};
 
 function Row({ index, style, ariaAttributes }: RowComponentProps) {
-    const { chart, focus, width, onFocus, onContextMenu } =
+    const { chart, focus, width, onFocus, onContextMenu, onHover, onLeave } =
         useContext(FlameGraphContext)!;
     const scale = focus.width > 0 ? width / focus.width : 0;
     const focusLeft = focus.left * scale;
@@ -127,26 +162,32 @@ function Row({ index, style, ariaAttributes }: RowComponentProps) {
     return (
         <div style={style} {...ariaAttributes}>
             {chart.levels[index].map(frame => {
-                let x = frame.left * scale - focusLeft;
-                let w = frame.width * scale;
+                const left = frame.left * scale - focusLeft;
+                // only the part within the graph counts: siblings of the
+                // focused frame's ancestors end up (almost) entirely outside
+                const x = Math.max(left, 0);
+                const visible = Math.min(left + frame.width * scale, width) - x;
 
-                // skip frames too small to see, or outside the focused frame
-                if (w < MIN_FRAME_WIDTH || x + w < 0 || x > width) {
+                // skip frames with too little on screen to see
+                if (visible < MIN_FRAME_WIDTH) {
                     return null;
                 }
-                if (x < 0) {
-                    w += x;
-                    x = 0;
-                }
-                w = Math.min(w, width) - 1; // leave a gap between frames
+                const w = visible - 1; // leave a gap between frames
 
                 return (
                     <div
                         key={frame.id}
                         className="flame-frame"
-                        title={frame.tooltip ?? frame.name}
-                        onClick={() => onFocus(frame)}
-                        onContextMenu={e => onContextMenu?.(e, frame.node)}
+                        onMouseMove={e => onHover(e, frame.id)}
+                        onMouseLeave={onLeave}
+                        onClick={() => {
+                            onLeave();
+                            onFocus(frame);
+                        }}
+                        onContextMenu={e => {
+                            onLeave();
+                            onContextMenu?.(e, frame.node);
+                        }}
                         style={{
                             backgroundColor: frame.background,
                             width: w,

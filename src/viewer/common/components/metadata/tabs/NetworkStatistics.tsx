@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
     RollingAverageValues,
-    SystemStatistics as SystemStatisticsProto,
     SystemStatistics_NetInterface,
+    SystemStatistics as SystemStatisticsProto,
 } from '../../../../proto/spark_pb';
 import { formatBytes, formatNumber } from '../../../util/format';
 import { networkLevel } from '../../../util/thresholds';

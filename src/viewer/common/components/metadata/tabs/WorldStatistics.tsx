@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-    WorldStatistics as WorldStatisticsProto,
     WorldStatistics_World,
+    WorldStatistics as WorldStatisticsProto,
 } from '../../../../proto/spark_pb';
 import MetadataSearch from '../MetadataSearch';
 import EntityCountsList from '../world/EntityCountsList';

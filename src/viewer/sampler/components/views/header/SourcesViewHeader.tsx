@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { sourceNoun } from '../../../../common/util/metadata';
-import { MetadataContext } from '../../SamplerContext';
+import { MetadataContext } from '../../tree/SamplerTreeContext';
 import { HeaderProps } from './types';
 
 export default function SourcesViewHeader({ children }: HeaderProps) {

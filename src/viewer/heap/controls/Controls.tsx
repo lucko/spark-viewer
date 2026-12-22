@@ -1,6 +1,6 @@
 import { RefObject } from 'react';
-import ViewerToolbar from '../../common/components/ViewerToolbar';
 import ExportButton from '../../common/components/controls/ExportButton';
+import ViewerToolbar from '../../common/components/ViewerToolbar';
 import { ExportCallback } from '../../common/logic/export';
 import { HeapMetadata } from '../../proto/spark_pb';
 import HeapTitle from '../HeapTitle';

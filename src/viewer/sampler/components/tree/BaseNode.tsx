@@ -3,6 +3,11 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useContextMenu } from 'react-contexify';
 import SourceThreadVirtualNode from '../../node/SourceThreadVirtualNode';
 import VirtualNode from '../../node/VirtualNode';
+import { BottomUpContext } from '../views/FlatView';
+import InfoPoint from './InfoPoint';
+import LineNumber from './LineNumber';
+import Name from './Name';
+import NodeInfo from './NodeInfo';
 import {
     HighlightedContext,
     InfoPointsContext,
@@ -10,14 +15,8 @@ import {
     RevealContext,
     SearchQueryContext,
     TimeSelectorContext,
-} from '../SamplerContext';
-import { BottomUpContext } from '../views/FlatView';
-import LineNumber from './LineNumber';
-import Name from './Name';
-import NodeInfo from './NodeInfo';
-
+} from './SamplerTreeContext';
 import 'react-contexify/dist/ReactContexify.css';
-import InfoPoint from './InfoPoint';
 
 export interface BaseNodeProps {
     parents: VirtualNode[];
@@ -107,7 +106,7 @@ const BaseNode = React.memo(({ parents, node, forcedTime }: BaseNodeProps) => {
 
     function handleContextMenu(event: React.MouseEvent<HTMLElement>) {
         event.preventDefault();
-        show({ event, props: { node } });
+        show({ event, props: { node, thread: parents[0] ?? node } });
     }
 
     const time = bottomUp ? forcedTime || nodeTime : nodeTime;
