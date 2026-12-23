@@ -351,8 +351,6 @@ $md-body: 16px;
                     }
                 }
 
-                // long groups may continue in the next column, but a
-                // heading always stays with its first lines
                 section {
                     margin-bottom: 14px;
                 }
@@ -378,19 +376,44 @@ $md-body: 16px;
                 }
 
                 code {
+                    display: block;
                     font-family: inherit;
-                    white-space: pre-wrap;
-                    word-break: break-all;
                 }
 
                 table {
+                    width: calc(100% - 10px);
+                    table-layout: fixed;
                     border-collapse: collapse;
 
                     td {
                         padding: 2px 24px 2px 0;
                         vertical-align: top;
-                        word-break: break-all;
+                        overflow-wrap: anywhere;
                     }
+
+                    td:first-child {
+                        width: 45%;
+                    }
+                }
+
+                code,
+                .flag-value {
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+
+                .jvm-flags-tooltip {
+                    z-index: 10;
+                    max-width: min(700px, 90vw);
+                    max-height: 300px;
+                    overflow-y: auto;
+                    overflow-wrap: anywhere;
+                    background-color: var(--bg-tertiary);
+                    border: 1px solid var(--border-color);
+                    color: var(--text-white);
+                    font-size: $md-small;
+                    opacity: 1;
                 }
 
                 .flag-key {

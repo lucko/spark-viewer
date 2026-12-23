@@ -1,6 +1,9 @@
-import { ComponentType, useMemo, useState } from 'react';
+import { ComponentType, MouseEventHandler, useMemo, useState } from 'react';
+import { Tooltip } from 'react-tooltip';
 import { SystemStatistics as SystemStatisticsProto } from '../../../../proto/spark_pb';
 import { valueType } from '../../../util/format';
+
+const TOOLTIP_ID = 'jvm-flag-tooltip';
 
 export interface JvmStartupArgsProps {
     systemStatistics: SystemStatisticsProto;
@@ -26,6 +29,7 @@ export default function JvmStartupArgs({
             ) : (
                 <GroupedDisplay groups={groups} />
             )}
+            <Tooltip id={TOOLTIP_ID} className="jvm-flags-tooltip" clickable />
         </div>
     );
 }
@@ -109,7 +113,7 @@ const FlagList = ({ flags }: { flags: string[] }) => (
 const Flag = ({ flag }: { flag: string }) => {
     const { prefix, sign, key, separator, value } = parseFlag(flag);
     return (
-        <code>
+        <code {...getTooltipProps(flag)}>
             <span className="flag-prefix">{prefix}</span>
             {sign && (
                 <span className={sign === '+' ? 'flag-on' : 'flag-off'}>
@@ -135,6 +139,7 @@ const SystemPropertiesTable = ({ flags }: { flags: string[] }) => (
                         <td className="flag-key">{key}</td>
                         <td
                             className={`flag-value md-value-${valueType(value)}`}
+                            {...getTooltipProps(value)}
                         >
                             {value}
                         </td>
@@ -144,6 +149,22 @@ const SystemPropertiesTable = ({ flags }: { flags: string[] }) => (
         </tbody>
     </table>
 );
+
+function getTooltipProps(text: string) {
+    const hover: MouseEventHandler<HTMLElement> = ({ currentTarget: el }) => {
+        // only offer a tooltip if the text has actually been cut off
+        if (el.scrollWidth > el.clientWidth) {
+            el.dataset.tooltipContent = text;
+        } else {
+            delete el.dataset.tooltipContent;
+        }
+    };
+
+    return {
+        'data-tooltip-id': TOOLTIP_ID,
+        'onMouseEnter': hover,
+    };
+}
 
 // Only split before known flag prefixes (rather than any '-') so that values
 // such as "-Dlauncher.args=--nogui --port 1" stay intact.
