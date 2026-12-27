@@ -10,6 +10,9 @@ import { SparkMetadata } from '../../proto/guards';
 import { sectionElementId, ViewerSections } from '../hooks/useViewerSections';
 import MetadataDetail from './metadata/MetadataDetail';
 import Metrics from './metrics/Metrics';
+import MetricsViewToggle, {
+    MetricsViewMode,
+} from './metrics/MetricsViewToggle';
 import TimeRangeSelect from './metrics/TimeRangeSelect';
 import { ViewerTab } from './ViewerTabs';
 import WidgetStrip from './WidgetStrip';
@@ -34,6 +37,8 @@ export default function ViewerTabContent({
     const metadataTab = tab('metadata');
     const metricsTab = tab('metrics');
     const [timeRange, setTimeRange] = useState<number>(15);
+    const [metricsViewMode, setMetricsViewMode] =
+        useState<MetricsViewMode>('split');
 
     return (
         <>
@@ -54,13 +59,23 @@ export default function ViewerTabContent({
                     tab={metricsTab}
                     sections={sections}
                     actions={
-                        <TimeRangeSelect
-                            value={timeRange}
-                            onChange={setTimeRange}
-                        />
+                        <>
+                            <MetricsViewToggle
+                                value={metricsViewMode}
+                                onChange={setMetricsViewMode}
+                            />
+                            <TimeRangeSelect
+                                value={timeRange}
+                                onChange={setTimeRange}
+                            />
+                        </>
                     }
                 >
-                    <Metrics metrics={metadata.metrics} timeRange={timeRange} />
+                    <Metrics
+                        metrics={metadata.metrics}
+                        timeRange={timeRange}
+                        mode={metricsViewMode}
+                    />
                 </ViewerTabSection>
             )}
         </>
