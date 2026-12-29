@@ -24,6 +24,14 @@ export default class SamplerData {
 
     constructor(buf: ArrayBuffer) {
         const data = SamplerDataProto.fromBinary(new Uint8Array(buf));
+        if (data.dictionary) {
+            for (let thread of data.threads) {
+                thread.children = Preprocessing.resolveStackTraceNodes(
+                    data.dictionary,
+                    thread.stackTraceNodes
+                );
+            }
+        }
         Preprocessing.unflatten(data.threads);
 
         this.nodes = new NodeMap(data.threads);
