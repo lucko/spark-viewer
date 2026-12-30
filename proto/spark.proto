@@ -236,6 +236,8 @@ message WorldStatistics {
   repeated World worlds = 3;
   repeated GameRule gameRules = 4;
   repeated DataPack dataPacks = 5;
+  repeated string entityTypesDictionary = 6;
+  map<int32, int32> entityTypeIdCounts = 7;
 
   message World {
     string name = 1;
@@ -253,6 +255,7 @@ message WorldStatistics {
     int32 z = 2;
     int32 totalEntities = 3;
     map<string, int32> entityCounts = 4;
+    map<int32, int32> entityTypeIdCounts = 5;
   }
 
   message GameRule {
@@ -354,16 +357,49 @@ message HeapEntry {
 message SamplerData {
   SamplerMetadata metadata = 1;
   repeated ThreadNode threads = 2;
-  map<string, string> classSources = 3; // optional
-  map<string, string> methodSources = 4; // optional
-  map<string, string> lineSources = 5; // optional
+  map<string, string> classSources = 3; // replaced in data version 3
+  map<string, string> methodSources = 4; // replaced in data version 3
+  map<string, string> lineSources = 5; // replaced in data version 3
   repeated int32 timeWindows = 6;
   map<int32, WindowStatistics> timeWindowStatistics = 7;
   SocketChannelInfo channelInfo = 8;
+  SourceMap sourceMap = 9; // introduced in data version 3
+  SamplerDataDictionary dictionary = 10; // introduced in data version 3
 }
 
 message SamplerDataLite {
   SamplerMetadata metadata = 1;
+}
+
+message SourceMap {
+  repeated ClassEntry classes = 1;
+  repeated MethodCallEntry methodCalls = 2;
+  repeated MethodCallByLineEntry methodCallsByLine = 3;
+
+  message ClassEntry {
+    int32 sourceId = 1;
+    int32 classNameId = 2;
+  }
+
+  message MethodCallEntry {
+    int32 sourceId = 1;
+    int32 classNameId = 2;
+    int32 methodNameId = 3;
+    int32 methodDescriptionId = 4;
+  }
+
+  message MethodCallByLineEntry {
+    int32 sourceId = 1;
+    int32 classNameId = 2;
+    int32 lineNumber = 3;
+  }
+}
+
+message SamplerDataDictionary {
+  repeated string sources = 1;
+  repeated string classNames = 2;
+  repeated string methodNames = 3;
+  repeated string methodDescriptions = 4;
 }
 
 message SamplerMetadata {
@@ -431,11 +467,13 @@ message SamplerMetadata {
 message ThreadNode {
   string name = 1;
   double time = 2;
-  repeated StackTraceNode children = 3;
+  repeated StackTraceNode children = 3; // replaced in data version 3
   repeated double times = 4;
-  repeated int32 childrenRefs = 5;
+  repeated int32 childrenIds = 5;
+  repeated StackTraceNodeV2 stackTraceNodes = 6; // introduced in data version 3
 }
 
+// data version 1 and 2 use StackTraceNodeV1, data version 3 uses StackTraceNodeV2
 message StackTraceNode {
   double time = 1;
   repeated StackTraceNode children = 2;
@@ -445,7 +483,18 @@ message StackTraceNode {
   int32 lineNumber = 6; // optional
   string methodDesc = 7; // optional
   repeated double times = 8;
-  repeated int32 childrenRefs = 9;
+  repeated int32 childrenIds = 9;
+}
+
+message StackTraceNodeV2 {
+  int32 classNameId = 1;
+  int32 methodNameId = 2;
+  bool hasMethodDescription = 3; // optional
+  int32 methodDescriptionId = 4; // optional
+  int32 parentLineNumber = 5; // optional
+  int32 lineNumber = 6; // optional
+  repeated double times = 7;
+  repeated int32 childrenIds = 8;
 }
 
 // -----------------------------------------------------------------------------------------------------

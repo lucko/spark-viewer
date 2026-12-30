@@ -12,10 +12,25 @@ export interface WorldStatisticsProps {
 }
 
 export default function WorldStatistics({
-    worldStatistics: { worlds, totalEntities, entityCounts },
+    worldStatistics: {
+        worlds,
+        totalEntities,
+        entityCounts,
+        entityTypeIdCounts,
+        entityTypesDictionary,
+    },
 }: WorldStatisticsProps) {
     const rows = useMemo(() => worldRows(worlds), [worlds]);
     const hasRegions = worlds.some(world => world.regions.length);
+    const entityCountsCombined = useMemo(
+        () =>
+            combineEntityCounts(
+                entityCounts,
+                entityTypeIdCounts,
+                entityTypesDictionary
+            ),
+        [entityCounts, entityTypeIdCounts, entityTypesDictionary]
+    );
 
     return (
         <div className="md-tab world-stats">
@@ -29,7 +44,7 @@ export default function WorldStatistics({
                         </span>
                     </h3>
                     <div className="md-card entity-grid">
-                        <EntityCountsList entityCounts={entityCounts} />
+                        <EntityCountsList entityCounts={entityCountsCombined} />
                     </div>
                 </section>
             </div>
@@ -41,7 +56,10 @@ export default function WorldStatistics({
                             (regions sorted by entity count)
                         </span>
                     </h3>
-                    <WorldRegionSummary worlds={worlds} />
+                    <WorldRegionSummary
+                        worlds={worlds}
+                        entityTypesDictionary={entityTypesDictionary}
+                    />
                 </section>
             )}
         </div>
@@ -125,4 +143,17 @@ function worldRows(worlds: WorldStatistics_World[]): WorldRow[] {
             ),
         }))
         .sort((a, b) => b.entities - a.entities || b.chunks - a.chunks);
+}
+
+function combineEntityCounts(
+    entityCounts: Record<string, number>,
+    entityTypeIdCounts: Record<number, number>,
+    entityTypesDictionary: string[]
+): Record<string, number> {
+    const counts: Record<string, number> = { ...entityCounts };
+    for (const [typeId, count] of Object.entries(entityTypeIdCounts)) {
+        const typeName = entityTypesDictionary[Number(typeId)];
+        counts[typeName] = (counts[typeName] ?? 0) + count;
+    }
+    return counts;
 }

@@ -12,10 +12,12 @@ const MAX_REGIONS = 100;
 
 export interface WorldRegionSummaryProps {
     worlds: WorldStatistics_World[];
+    entityTypesDictionary: string[];
 }
 
 export default function WorldRegionSummary({
     worlds,
+    entityTypesDictionary,
 }: WorldRegionSummaryProps) {
     const allRegions = useMemo(() => regionsByEntityCount(worlds), [worlds]);
     const regions = allRegions.slice(0, MAX_REGIONS);
@@ -42,7 +44,10 @@ export default function WorldRegionSummary({
                 selectedIndex={selectedIndex}
                 onSelect={setSelectedKey}
             />
-            <RegionDetails region={selected} />
+            <RegionDetails
+                region={selected}
+                entityTypesDictionary={entityTypesDictionary}
+            />
         </div>
     );
 }
@@ -110,10 +115,16 @@ const RegionList = ({
     );
 };
 
-const RegionDetails = ({ region }: { region: Region }) => {
+const RegionDetails = ({
+    region,
+    entityTypesDictionary,
+}: {
+    region: Region;
+    entityTypesDictionary: string[];
+}) => {
     const entityCounts = useMemo(
-        () => combineEntityCounts(region.chunks),
-        [region]
+        () => combineEntityCounts(region.chunks, entityTypesDictionary),
+        [region, entityTypesDictionary]
     );
     return (
         <div className="region-details">
@@ -178,12 +189,21 @@ function regionKey(world: string, chunks: WorldStatistics_Chunk[]) {
     return `${world}@${x},${z}`;
 }
 
-function combineEntityCounts(chunks: WorldStatistics_Chunk[]) {
-    const combined: Record<string, number> = {};
+function combineEntityCounts(
+    chunks: WorldStatistics_Chunk[],
+    entityTypesDictionary: string[]
+): Record<string, number> {
+    const counts: Record<string, number> = {};
     for (const chunk of chunks) {
         for (const [name, count] of Object.entries(chunk.entityCounts)) {
-            combined[name] = (combined[name] ?? 0) + count;
+            counts[name] = (counts[name] ?? 0) + count;
+        }
+        for (const [typeId, count] of Object.entries(
+            chunk.entityTypeIdCounts
+        )) {
+            const name = entityTypesDictionary[parseInt(typeId, 10)];
+            counts[name] = (counts[name] ?? 0) + count;
         }
     }
-    return combined;
+    return counts;
 }
