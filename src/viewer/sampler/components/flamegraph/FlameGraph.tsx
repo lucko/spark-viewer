@@ -214,10 +214,11 @@ function buildFlameChart(data: FlameNode): FlameChart {
         node: FlameNode,
         parent: Frame | undefined,
         depth: number,
-        left: number
+        left: number,
+        scale: number
     ) => {
         const { value, children, ...label } = node;
-        const width = total > 0 ? value / total : 0;
+        const width = total > 0 ? (value / total) * scale : 0;
         const frame: Frame = {
             ...label,
             depth,
@@ -234,16 +235,28 @@ function buildFlameChart(data: FlameNode): FlameChart {
         }
         levels[depth].push(frame);
 
+        // in some profiles the children add up to more than their parent:
+        // shrink them to fit, so they don't spill over other frames
+        const childTotal = children.reduce((acc, c) => acc + c.value, 0);
+        const childScale =
+            childTotal > value ? scale * (value / childTotal) : scale;
+
         let childLeft = left;
         for (const child of children) {
-            const childFrame = visit(child, frame, depth + 1, childLeft);
+            const childFrame = visit(
+                child,
+                frame,
+                depth + 1,
+                childLeft,
+                childScale
+            );
             frame.children.push(childFrame);
             childLeft += childFrame.width;
         }
         return frame;
     };
 
-    return { root: visit(data, undefined, 0, 0), frames, levels };
+    return { root: visit(data, undefined, 0, 0, 1), frames, levels };
 }
 
 /** The deepest frame on the focus path that still exists. */
