@@ -12,6 +12,7 @@ import {
     HealthMetadata,
     HeapMetadata,
     SamplerMetadata,
+    SamplerMetadata_DataAggregator,
     SamplerMetadata_DataAggregator_ThreadGrouper,
     SamplerMetadata_DataAggregator_Type,
     SamplerMetadata_SamplerEngine,
@@ -283,9 +284,7 @@ const ProfileCard = ({ metadata }: { metadata: SamplerMetadata }) => {
                 },
                 {
                     label: 'Grouping',
-                    value:
-                        dataAggregator &&
-                        THREAD_GROUPER_NAMES[dataAggregator.threadGrouper],
+                    value: dataAggregator && describeGrouping(dataAggregator),
                 },
                 {
                     label: 'Tick threshold',
@@ -468,8 +467,12 @@ function describeThreads({
             return patterns.length
                 ? `Matching ${patterns.join(', ')}`
                 : 'Matching a pattern';
+        case SamplerMetadata_ThreadDumper_Type.WILDCARD:
+            return patterns.join(', ');
     }
 }
+
+const THREAD_GROUPINGS = ['pool', 'thread', 'all'];
 
 const THREAD_GROUPER_NAMES: Record<
     SamplerMetadata_DataAggregator_ThreadGrouper,
@@ -479,6 +482,16 @@ const THREAD_GROUPER_NAMES: Record<
     [SamplerMetadata_DataAggregator_ThreadGrouper.BY_POOL]: 'By thread pool',
     [SamplerMetadata_DataAggregator_ThreadGrouper.AS_ONE]: 'All threads as one',
 };
+
+function describeGrouping({
+    threadGrouper,
+    sampleGrouping,
+}: SamplerMetadata_DataAggregator): string {
+    if (!sampleGrouping || THREAD_GROUPINGS.includes(sampleGrouping)) {
+        return THREAD_GROUPER_NAMES[threadGrouper];
+    }
+    return `By ${sampleGrouping.replaceAll('-', ' ')}`;
+}
 
 function hasTotal(capacity: Capacity | undefined): capacity is Capacity {
     return !!capacity && capacity.total > 0;

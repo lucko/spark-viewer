@@ -395,6 +395,7 @@ message SamplerMetadata {
       ALL = 0;
       SPECIFIC = 1;
       REGEX = 2;
+      WILDCARD = 3;
     }
   }
 
@@ -403,6 +404,7 @@ message SamplerMetadata {
     ThreadGrouper threadGrouper = 2;
     int64 tickLengthThreshold = 3; // optional
     int32 numberOfIncludedTicks = 4; // optional
+    string sampleGrouping = 5; // optional, the possible values depend on the platform
 
     enum Type {
       SIMPLE = 0;
